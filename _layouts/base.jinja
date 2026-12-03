@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="{{ data.ui[language].html_lang }}">
+<head>
+{% if language == "zh-cn" %}{% set up = "" %}{% else %}{% set up = "../" %}{% endif %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ data.ui[language].tab_title }}</title>
+<meta name="description" content="{{ data.ui[language].desc }}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{{ up|safe }}favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="{{ up|safe }}favicon.png">
+<link rel="alternate" hreflang="zh-CN" href="{{ up|safe }}">
+<link rel="alternate" hreflang="zh-TW" href="{{ up|safe }}zh-tw/">
+<link rel="alternate" hreflang="en" href="{{ up|safe }}en/">
+<link rel="alternate" hreflang="ja" href="{{ up|safe }}ja/">
+<style>
+{% include "style" %}
+</style>
+<script>(function(){try{var t=localStorage.getItem('cheats.mbt.theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var f=localStorage.getItem('cheats.mbt.font');if(f){document.documentElement.style.setProperty('--zoom',f);}}catch(e){}})();</script>
+</head>
+<body data-copy="{{ data.ui[language].copy }}" data-copy-aria="{{ data.ui[language].copy_aria }}" data-copied="{{ data.ui[language].copied }}" data-copy-fail="{{ data.ui[language].copy_fail }}">
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    {% include "logo" %}
+    <span class="brand-name">cheats.mbt</span>
+  </a>
+  <nav class="topnav" aria-label="{{ data.ui[language].tools_aria }}">
+    <div class="lang-picker">
+      <svg class="lang-globe" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM5.78 8.75a9.64 9.64 0 0 0 1.363 4.177c.255.426.542.832.857 1.215.245-.296.551-.705.857-1.215A9.64 9.64 0 0 0 10.22 8.75Zm4.44-1.5a9.64 9.64 0 0 0-1.363-4.177c-.307-.51-.612-.919-.857-1.215a9.927 9.927 0 0 0-.857 1.215A9.64 9.64 0 0 0 5.78 7.25Zm-5.944 1.5H1.543a6.507 6.507 0 0 0 4.666 5.5c-.123-.181-.24-.365-.352-.552-.715-1.192-1.437-2.874-1.581-4.948Zm-2.733-1.5h2.733c.144-2.074.866-3.756 1.58-4.948.12-.197.237-.381.353-.552a6.507 6.507 0 0 0-4.666 5.5Zm10.181 1.5c-.144 2.074-.866 3.756-1.58 4.948-.12.197-.237.381-.353.552a6.507 6.507 0 0 0 4.666-5.5Zm2.733-1.5a6.507 6.507 0 0 0-4.666-5.5c.123.181.24.365.352.552.715 1.192 1.437 2.874 1.581 4.948Z"/></svg>
+      <select id="lang-select" aria-label="{{ data.ui[language].lang_aria }}">
+        <option value="{{ up|safe }}"{% if language == "zh-cn" %} selected{% endif %}>简体中文</option>
+        <option value="{{ up|safe }}zh-tw/"{% if language == "zh-tw" %} selected{% endif %}>繁體中文</option>
+        <option value="{{ up|safe }}en/"{% if language == "en" %} selected{% endif %}>English</option>
+        <option value="{{ up|safe }}ja/"{% if language == "ja" %} selected{% endif %}>日本語</option>
+      </select>
+      <svg class="lang-chevron" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12.78 6.22a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L3.22 7.28a.75.75 0 0 1 1.06-1.06L8 9.94l3.72-3.72a.75.75 0 0 1 1.06 0Z"/></svg>
+    </div>
+    <div class="fontctl" role="group" aria-label="{{ data.ui[language].font_reset }}">
+      <button class="font-btn" id="font-dec" type="button" title="{{ data.ui[language].font_dec }}" aria-label="{{ data.ui[language].font_dec }}">A−</button>
+      <button class="font-btn font-val" id="font-reset" type="button" title="{{ data.ui[language].font_reset }}" aria-label="{{ data.ui[language].font_reset }}">100%</button>
+      <button class="font-btn" id="font-inc" type="button" title="{{ data.ui[language].font_inc }}" aria-label="{{ data.ui[language].font_inc }}">A+</button>
+    </div>
+    <a class="icon-btn" href="https://github.com/justjavac/cheats.mbt" target="_blank" rel="noopener" title="{{ data.ui[language].github_title }}" aria-label="GitHub">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+    <button class="icon-btn" id="filter-toggle" type="button" title="{{ data.ui[language].search_title }}" aria-label="{{ data.ui[language].search_aria }}">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-1.06 1.06ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>
+    </button>
+    <button class="icon-btn" id="theme-toggle" type="button" title="{{ data.ui[language].theme_title }}" aria-label="{{ data.ui[language].theme_title }}">
+      <svg class="icon-sun" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-1.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm5.657-8.157a.75.75 0 0 1 0 1.061l-1.061 1.06a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l1.06-1.06a.75.75 0 0 1 1.06 0Zm-9.193 9.193a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0ZM3 8a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3 8Zm13 0a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 16 8Zm-8 5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13Zm3.536-1.464a.75.75 0 0 1 1.06 0l1.061 1.06a.75.75 0 0 1-1.06 1.061l-1.061-1.06a.75.75 0 0 1 0-1.061ZM2.343 2.343a.75.75 0 0 1 1.061 0l1.06 1.061a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-1.06-1.06a.75.75 0 0 1 0-1.06Z"/></svg>
+      <svg class="icon-moon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.499 5.499 0 1 0 7.678-7.678Z"/></svg>
+    </button>
+    <button class="icon-btn" id="print-btn" type="button" title="{{ data.ui[language].print_title }}" aria-label="{{ data.ui[language].print_title }}">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 1.75C4 .784 4.784 0 5.75 0h4.5c.966 0 1.75.784 1.75 1.75V5h1.25A1.75 1.75 0 0 1 14.5 6.75v5.5A1.75 1.75 0 0 1 12.75 14h-9.5A1.75 1.75 0 0 1 1.5 12.25v-5.5C1.5 5.784 2.284 5 3.25 5H4V1.75ZM5.5 1.5a.25.25 0 0 0-.25.25V5h5.5V1.75a.25.25 0 0 0-.25-.25h-5ZM3.25 6.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25h-9.5Z"/><path d="M4.75 9.5a.75.75 0 0 1 .75-.75h5a.75.75 0 0 1 0 1.5h-5a.75.75 0 0 1-.75-.75Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<div class="searchbar" id="searchbar" hidden>
+  <div class="search-inner">
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-1.06 1.06ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>
+    <input id="filter" type="search" placeholder="{{ data.ui[language].search_ph }}" autocomplete="off" spellcheck="false">
+    <kbd class="search-hint">Esc</kbd>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav class="toc" aria-label="{{ data.ui[language].toc_aria }}">
+      <div class="toc-head">{{ data.ui[language].toc_head }}</div>
+{% if language == "en" %}{% include "toc-en" %}{% elif language == "zh-tw" %}{% include "toc-zh-tw" %}{% elif language == "ja" %}{% include "toc-ja" %}{% else %}{% include "toc-zh-cn" %}{% endif %}
+    </nav>
+  </aside>
+
+  <main class="main" id="top">
+    <div class="page-head">
+{% if language != "en" %}      <p class="page-kicker">MoonBit Language Cheat Sheet</p>
+{% endif %}      <h1 class="page-title">{{ data.ui[language].title }}</h1>
+      <p class="page-desc">{{ data.ui[language].desc }}</p>
+    </div>
+
+    <article class="book" id="content">
+{{ body }}
+    </article>
+
+    <footer class="foot">
+      <p><strong>cheats.mbt</strong> · {{ data.ui[language].foot_content }} · <a href="https://github.com/justjavac/fus" target="_blank" rel="noopener">{{ data.ui[language].foot_built }}</a> · {{ data.ui[language].foot_code }}</p>
+    </footer>
+  </main>
+</div>
+
+<button class="totop" id="totop" type="button" title="{{ data.ui[language].totop }}" aria-label="{{ data.ui[language].totop }}">
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7.78 2.22a.75.75 0 0 1 1.06 0l5.25 5.25a.75.75 0 1 1-1.06 1.06L8.75 4.56v8.69a.75.75 0 0 1-1.5 0V4.56L3.47 8.53a.75.75 0 0 1-1.06-1.06l5.25-5.25Z"/></svg>
+</button>
+
+<script>
+{% include "app" %}
+</script>
+</body>
+</html>
