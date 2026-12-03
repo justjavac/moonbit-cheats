@@ -45,13 +45,12 @@ test "roundtrip" {
 
 | 讀取 | 說明 |
 |---|---|
-| `j.value("key")` | 物件欄位，回傳 `Json?`。 |
+| `if j is Json::Object(m) { m.get("key") }` | 取物件欄位（`Json?`）；`Json::value` 已棄用。 |
 | `j.item(0)` | 陣列元素，回傳 `Json?`。 |
 | `j.as_string()` | 取字串，型別不符回傳 `None`。 |
 | `j.as_number()` | 取數字（`Double?`）。 |
 | `j.as_bool()` / `j.as_null()` | 取布林 / null。 |
 | `j.as_array()` | 取陣列，回傳 `Array[Json]?`。 |
-| `j.as_object()` | 取物件，回傳 `Map[String, Json]?`。 |
 | `match j { Json::Object(m) => ...; _ => ... }` | 直接模式匹配七種建構子。 |
 
 ```moonbit
@@ -61,8 +60,11 @@ test "json tree" {
     "stars": @json.Json::number(42.0),
   })
   inspect(obj.stringify(), content="{\"name\":\"moon\",\"stars\":42}")
-  inspect(obj.value("name").is_empty(), content="false")
-  inspect(obj.as_object().is_empty(), content="false")
+  let name = match obj {
+    @json.Json::Object(m) => m.get("name")
+    _ => None
+  }
+  inspect(name is Some(_), content="true")
 }
 ```
 

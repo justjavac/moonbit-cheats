@@ -17,7 +17,7 @@ pub impl Shape2 for Circle2 with area(self) {
 }
 
 ///|
-pub impl Shape2 for Circle2 with name(self) {
+pub impl Shape2 for Circle2 with name(_self) {
   "circle"
 }
 
@@ -56,7 +56,7 @@ pub(all) struct Box2[T] {
 }
 
 ///|
-pub impl[T] Size for Box2[T] with size(self) {
+pub impl[T] Size for Box2[T] with size(_self) {
   1
 }
 
@@ -87,6 +87,12 @@ fn parse_digit(c : Char) -> Int raise ParseError {
 }
 
 ///|
+fn first_digit(cs : Array[Char]) -> Int raise ParseError {
+  guard cs.length() > 0 else { raise ParseError::Empty }
+  parse_digit(cs[0])
+}
+
+///|
 fn parse_two(a : Char, b : Char) -> Int raise ParseError {
   parse_digit(a) * 10 + parse_digit(b)
 }
@@ -95,6 +101,11 @@ fn parse_two(a : Char, b : Char) -> Int raise ParseError {
 test "checked errors" {
   inspect(parse_digit('7') catch { _ => -1 }, content="7")
   inspect(parse_two('1', '2') catch { _ => -1 }, content="12")
+  let empty = first_digit([]) catch {
+    ParseError::Empty => -2
+    _ => -1
+  }
+  inspect(empty, content="-2")
   let r : Result[Int, ParseError] = try Ok(parse_digit('x')) catch { e => Err(e) }
   inspect(r is Err(_), content="true")
   let msg = match r {
@@ -116,12 +127,12 @@ async fn fetch(n : Int) -> Int {
 ///|
 async test "async basics" {
   inspect(fetch(3), content="6")
-  let xs = @async.all([fn() { fetch(1) }, fn() { fetch(2) }])
-  inspect(xs, content="[2, 4]")
+  let xs = @async.all([() => fetch(1), () => fetch(2)])
+  debug_inspect(xs, content="[2, 4]")
 }
 
 ///|
-struct Counter {
+priv struct Counter {
   mut value : Int
 }
 

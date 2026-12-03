@@ -20,7 +20,7 @@ jobs:
       - name: Install Fus
         run: moon install justjavac/fus/fus
       - name: Check examples
-        run: moon check
+        run: moon check --deny-warn
       - name: Test examples
         run: moon test
       - name: Prepare content

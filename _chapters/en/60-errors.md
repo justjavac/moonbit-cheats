@@ -48,6 +48,12 @@ fn parse_digit(c : Char) -> Int raise ParseError {
 fn parse_two(a : Char, b : Char) -> Int raise ParseError {
   parse_digit(a) * 10 + parse_digit(b)
 }
+
+/// Use guard for preconditions such as invalid arguments.
+fn first_digit(cs : Array[Char]) -> Int raise ParseError {
+  guard cs.length() > 0 else { raise ParseError::Empty }
+  parse_digit(cs[0])
+}
 ```
 
 ## Catching and converting {#catch}
@@ -70,6 +76,13 @@ fn parse_two(a : Char, b : Char) -> Int raise ParseError {
 test "catch" {
   // Fall back in place
   inspect(parse_digit('7') catch { _ => -1 }, content="7")
+
+  // Precondition failed: hits the Empty branch.
+  let empty = first_digit([]) catch {
+    ParseError::Empty => -2
+    _ => -1
+  }
+  inspect(empty, content="-2")
 
   // Convert to Result
   let r : Result[Int, ParseError] = try Ok(parse_digit('x')) catch { e => Err(e) }

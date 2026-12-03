@@ -107,6 +107,7 @@ pkgtype(kind: "executable")
 | `test { ... }` | 匿名測試區塊。 |
 | `inspect(value, content="期望值")` | 快照斷言；`moon test -u` 自動更新。 |
 | `inspect(value)` | 先留空，執行 `-u` 填入實際值。 |
+| `debug_inspect(value, content=...)` | 用 `Debug` 呈現；陣列、`Option`、`Map` 等容器用它。 |
 | `@json.json_inspect(value, content={ ... })` | 結構化快照，輸出更易讀。 |
 | `assert_eq(a, b)` | 相等斷言，失敗時列印兩邊。 |
 | `assert_true(cond)` / `assert_false(cond)` | 布林斷言。 |

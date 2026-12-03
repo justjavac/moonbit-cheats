@@ -107,6 +107,7 @@ pkgtype(kind: "executable")
 | `test { ... }` | 無名テストブロック。 |
 | `inspect(value, content="期望值")` | スナップショットアサーション。`moon test -u` で自動更新。 |
 | `inspect(value)` | まず空のままにし、`-u` を実行して実際の値を埋める。 |
+| `debug_inspect(value, content=...)` | `Debug` で描画。配列・`Option`・`Map` などのコンテナに使う。 |
 | `@json.json_inspect(value, content={ ... })` | 構造化スナップショット。出力が読みやすい。 |
 | `assert_eq(a, b)` | 等値アサーション。失敗時は両辺を出力する。 |
 | `assert_true(cond)` / `assert_false(cond)` | 真偽値アサーション。 |

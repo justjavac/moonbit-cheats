@@ -107,6 +107,7 @@ pkgtype(kind: "executable")
 | `test { ... }` | Anonymous test block. |
 | `inspect(value, content="期望值")` | Snapshot assertion; `moon test -u` updates it automatically. |
 | `inspect(value)` | Leave it empty first, then run `-u` to fill in the actual value. |
+| `debug_inspect(value, content=...)` | Renders via `Debug`; use it for arrays, `Option`, `Map` and other containers. |
 | `@json.json_inspect(value, content={ ... })` | Structured snapshot with more readable output. |
 | `assert_eq(a, b)` | Equality assertion; prints both sides on failure. |
 | `assert_true(cond)` / `assert_false(cond)` | Boolean assertion. |

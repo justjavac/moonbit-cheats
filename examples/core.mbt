@@ -53,8 +53,8 @@ test "functions and labels" {
   inspect(greet(name~), content="Hello, Moon!")
   inspect(greet(name="Moon", greeting="Hi"), content="Hi, Moon!")
   let double = fn(x : Int) -> Int { x * 2 }
-  inspect([1, 2, 3].map(double), content="[2, 4, 6]")
-  inspect([1, 2, 3].map(x => x + 1), content="[2, 3, 4]")
+  debug_inspect([1, 2, 3].map(double), content="[2, 4, 6]")
+  debug_inspect([1, 2, 3].map(x => x + 1), content="[2, 3, 4]")
   inspect([1, 2, 3] |> xs => { xs.length() }, content="3")
 }
 
@@ -93,7 +93,7 @@ test "control flow" {
   } nobreak {
     None
   }
-  inspect(found, content="Some(65)")
+  debug_inspect(found, content="Some(65)")
 }
 
 ///|

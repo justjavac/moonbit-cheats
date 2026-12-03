@@ -34,15 +34,15 @@ test "array" {
   let a = [3, 1, 2]
   a.push(4)
   a.sort()
-  inspect(a, content="[1, 2, 3, 4]")
-  inspect(a.map(x => x * 2), content="[2, 4, 6, 8]")
-  inspect(a.filter(x => x > 2), content="[3, 4]")
+  debug_inspect(a, content="[1, 2, 3, 4]")
+  debug_inspect(a.map(x => x * 2), content="[2, 4, 6, 8]")
+  debug_inspect(a.filter(x => x > 2), content="[3, 4]")
   inspect(a.fold(init=0, fn(acc, x) { acc + x }), content="10")
-  inspect(a[1:3], content="[2, 3]")
+  debug_inspect(a[1:3].to_owned(), content="[2, 3]")
 }
 ```
 
-> **語意** —— 陣列是**參照**：傳入函式後原地修改會影響呼叫端。需要副本時用 `a.copy()` 或 `a[:].to_array()`。
+> **語意** —— 陣列是**參照**：傳入函式後原地修改會影響呼叫端。需要副本時用 `a.copy()` 或 `a[:].to_owned()`。
 
 ## FixedArray 與視圖 {#fixed-array}
 
@@ -53,7 +53,7 @@ test "array" {
 | `f[i]` / `f[i] = v` | 定長陣列同樣支援索引讀寫。 |
 | `f.length()` | 長度，建立後不變。 |
 | `f[:]` | 轉為 `ArrayView[T]`。 |
-| `v.to_array()` | 視圖轉回獨立 `Array`。 |
+| `v.to_owned()` | 視圖轉回獨立 `Array`。 |
 | `a[1:3]` | 陣列切片產生視圖，不複製。 |
 
 ```moonbit
@@ -61,7 +61,7 @@ test "fixed array" {
   let f : FixedArray[Int] = FixedArray::make(3, 0)
   f[0] = 7
   inspect(f[0], content="7")
-  inspect(f[:].to_array(), content="[7, 0, 0]")
+  debug_inspect(f[:].to_owned(), content="[7, 0, 0]")
 }
 ```
 
@@ -91,7 +91,7 @@ test "fixed array" {
 test "map" {
   let m : Map[String, Int] = { "a": 1, "b": 2 }
   m["c"] = 3
-  inspect(m.get("a"), content="Some(1)")
+  debug_inspect(m.get("a"), content="Some(1)")
   inspect(m.get_or_default("z", 0), content="0")
   inspect(m.length(), content="3")
   let mut total = 0

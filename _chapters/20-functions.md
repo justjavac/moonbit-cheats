@@ -96,8 +96,8 @@ test "methods" {
 ```moonbit
 test "closures" {
   let double = fn(x : Int) -> Int { x * 2 }
-  inspect([1, 2, 3].map(double), content="[2, 4, 6]")
-  inspect([1, 2, 3].map(x => x + 1), content="[2, 3, 4]")
+  debug_inspect([1, 2, 3].map(double), content="[2, 4, 6]")
+  debug_inspect([1, 2, 3].map(x => x + 1), content="[2, 3, 4]")
 }
 ```
 

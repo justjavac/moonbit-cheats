@@ -49,7 +49,7 @@ MoonBit integer literals are overloaded by **target type**: the same `1` can be 
 | `b.to_int()` | `Byte` → `Int`. |
 | `f.to_double()` | `Float` → `Double`. |
 | `c.to_int()` | `Char` → Unicode code point. |
-| `Char::from_int(66)` | Code point → `Char`. |
+| `(66).to_char()` | Code point → `Char?`; `None` when out of range. |
 | `i.to_string()` | Convert to a string. |
 | `i.to_string(radix=16)` | Output in a given radix; note that literal calls need parentheses: `(42).to_string(radix=16)`. |
 | `@string.parse_int("42")` | String → integer; raises on failure. |
@@ -62,7 +62,7 @@ test "numbers" {
   inspect((42).to_string(radix=16), content="2a")
   inspect((-7) / 2, content="-3")
   inspect('A'.to_int(), content="65")
-  inspect(Char::from_int(66), content="B")
+  debug_inspect((66).to_char(), content="Some('B')")
 }
 ```
 

@@ -27,24 +27,24 @@ test "array and fixed array" {
   let a = [3, 1, 2]
   a.push(4)
   a.sort()
-  inspect(a, content="[1, 2, 3, 4]")
-  inspect(a.map(x => x * 2), content="[2, 4, 6, 8]")
-  inspect(a.filter(x => x > 2), content="[3, 4]")
+  debug_inspect(a, content="[1, 2, 3, 4]")
+  debug_inspect(a.map(x => x * 2), content="[2, 4, 6, 8]")
+  debug_inspect(a.filter(x => x > 2), content="[3, 4]")
   inspect(a.fold(init=0, fn(acc, x) { acc + x }), content="10")
-  inspect(a[1:3], content="[2, 3]")
+  debug_inspect(a[1:3].to_owned(), content="[2, 3]")
   let b = a.copy()
   b.push(5)
   inspect(a.length(), content="4")
   let f : FixedArray[Int] = FixedArray::make(3, 0)
   f[0] = 7
-  inspect(f[:].to_array(), content="[7, 0, 0]")
+  debug_inspect(f[:].to_owned(), content="[7, 0, 0]")
 }
 
 ///|
 test "map and set" {
   let m : Map[String, Int] = { "a": 1, "b": 2 }
   m["c"] = 3
-  inspect(m.get("a"), content="Some(1)")
+  debug_inspect(m.get("a"), content="Some(1)")
   inspect(m.get_or_default("z", 0), content="0")
   inspect(m.length(), content="3")
   let mut total = 0
@@ -52,7 +52,7 @@ test "map and set" {
     total = total + v
   }
   inspect(total, content="6")
-  inspect(m.map(fn(_k, v) { v + 1 }).get("a"), content="Some(2)")
+  debug_inspect(m.map(fn(_k, v) { v + 1 }).get("a"), content="Some(2)")
   let s = @hashset.HashSet::from_iter([1, 2].iter())
   s.insert(1)
   inspect(s.length(), content="2")
@@ -62,8 +62,8 @@ test "map and set" {
 ///|
 test "iterators are one-shot" {
   let it = [1, 2, 3, 4].iter()
-  inspect(it.take(2).collect(), content="[1, 2]")
-  inspect(it.drop(2).collect(), content="[]")
+  debug_inspect(it.take(2).collect(), content="[1, 2]")
+  debug_inspect(it.drop(2).collect(), content="[]")
   inspect([1, 2, 3].iter().fold(init=0, fn(a, b) { a + b }), content="6")
 }
 
@@ -75,7 +75,7 @@ test "numbers" {
   inspect((42).to_string(radix=16), content="2a")
   inspect((-7) / 2, content="-3")
   inspect('A'.to_int(), content="65")
-  inspect(Char::from_int(66), content="B")
+  debug_inspect((66).to_char(), content="Some('B')")
   inspect(Int::abs(-3), content="3")
   inspect(9.0.sqrt(), content="3")
   inspect(@math.pow(2.0, 10.0), content="1024")
@@ -98,5 +98,9 @@ test "json roundtrip" {
   inspect(back == p, content="true")
   let v : @json.Json = @json.parse("{\"a\":1}") catch { _ => @json.Json::null() }
   inspect(v is @json.Json::Object(_), content="true")
-  inspect(v.value("a") is Some(_), content="true")
+  let a = match v {
+    @json.Json::Object(o) => o.get("a")
+    _ => None
+  }
+  inspect(a is Some(_), content="true")
 }

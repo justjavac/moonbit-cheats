@@ -45,13 +45,12 @@ test "roundtrip" {
 
 | 読み取り | 説明 |
 |---|---|
-| `j.value("key")` | オブジェクトのフィールド。`Json?` を返す。 |
+| `if j is Json::Object(m) { m.get("key") }` | オブジェクトのフィールド（`Json?`）。`Json::value` は非推奨。 |
 | `j.item(0)` | 配列の要素。`Json?` を返す。 |
 | `j.as_string()` | 文字列を取り出す。型が合わなければ `None`。 |
 | `j.as_number()` | 数値を取り出す（`Double?`）。 |
 | `j.as_bool()` / `j.as_null()` | 真偽値 / null を取り出す。 |
 | `j.as_array()` | 配列を取り出す。`Array[Json]?` を返す。 |
-| `j.as_object()` | オブジェクトを取り出す。`Map[String, Json]?` を返す。 |
 | `match j { Json::Object(m) => ...; _ => ... }` | 7 種のコンストラクタを直接パターンマッチ。 |
 
 ```moonbit
@@ -61,8 +60,11 @@ test "json tree" {
     "stars": @json.Json::number(42.0),
   })
   inspect(obj.stringify(), content="{\"name\":\"moon\",\"stars\":42}")
-  inspect(obj.value("name").is_empty(), content="false")
-  inspect(obj.as_object().is_empty(), content="false")
+  let name = match obj {
+    @json.Json::Object(m) => m.get("name")
+    _ => None
+  }
+  inspect(name is Some(_), content="true")
 }
 ```
 

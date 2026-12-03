@@ -40,8 +40,8 @@ async test "async" {
 
 ```moonbit
 async test "concurrency" {
-  let xs = @async.all([fn() { fetch(1) }, fn() { fetch(2) }])
-  inspect(xs, content="[2, 4]")
+  let xs = @async.all([() => fetch(1), () => fetch(2)])
+  debug_inspect(xs, content="[2, 4]")
 }
 ```
 

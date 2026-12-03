@@ -45,14 +45,13 @@ test "roundtrip" {
 
 | Accessor | Description |
 |---|---|
-| `j.value("key")` | Object field, returns `Json?`. |
+| `if j is Json::Object(m) { m.get("key") }` | Object field (`Json?`); `Json::value` is deprecated. |
 | `j.item(0)` | Array element, returns `Json?`. |
 | `j.as_string()` | Get the string; returns `None` on type mismatch. |
 | `j.as_number()` | Get the number (`Double?`). |
 | `j.as_bool()` / `j.as_null()` | Get the boolean / null. |
 | `j.as_array()` | Get the array, returns `Array[Json]?`. |
-| `j.as_object()` | Get the object, returns `Map[String, Json]?`. |
-| `match j { Json::Object(m) => ...; _ => ... }` | Pattern-match the seven constructors directly. |
+| `match j { Json::Object(m) => ...; _ => ... }` | Pattern-match the seven constructors directly — the general form. |
 
 ```moonbit
 test "json tree" {
@@ -61,8 +60,11 @@ test "json tree" {
     "stars": @json.Json::number(42.0),
   })
   inspect(obj.stringify(), content="{\"name\":\"moon\",\"stars\":42}")
-  inspect(obj.value("name").is_empty(), content="false")
-  inspect(obj.as_object().is_empty(), content="false")
+  let name = match obj {
+    @json.Json::Object(m) => m.get("name")
+    _ => None
+  }
+  inspect(name is Some(_), content="true")
 }
 ```
 

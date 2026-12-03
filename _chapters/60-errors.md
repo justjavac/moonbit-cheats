@@ -48,6 +48,12 @@ fn parse_digit(c : Char) -> Int raise ParseError {
 fn parse_two(a : Char, b : Char) -> Int raise ParseError {
   parse_digit(a) * 10 + parse_digit(b)
 }
+
+/// 用 guard 处理「参数不合法」这类前置条件。
+fn first_digit(cs : Array[Char]) -> Int raise ParseError {
+  guard cs.length() > 0 else { raise ParseError::Empty }
+  parse_digit(cs[0])
+}
 ```
 
 ## 捕获与转换 {#catch}
@@ -70,6 +76,13 @@ fn parse_two(a : Char, b : Char) -> Int raise ParseError {
 test "catch" {
   // 就地兜底
   inspect(parse_digit('7') catch { _ => -1 }, content="7")
+
+  // 前置条件失败：命中 Empty 分支。
+  let empty = first_digit([]) catch {
+    ParseError::Empty => -2
+    _ => -1
+  }
+  inspect(empty, content="-2")
 
   // 转成 Result
   let r : Result[Int, ParseError] = try Ok(parse_digit('x')) catch { e => Err(e) }

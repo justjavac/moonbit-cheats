@@ -49,7 +49,7 @@ MoonBit の整数リテラルは**対象の型**に応じてオーバーロー�
 | `b.to_int()` | `Byte` → `Int`。 |
 | `f.to_double()` | `Float` → `Double`。 |
 | `c.to_int()` | `Char` → Unicode コードポイント。 |
-| `Char::from_int(66)` | コードポイント → `Char`。 |
+| `(66).to_char()` | コードポイント → `Char?`。範囲外は `None`。 |
 | `i.to_string()` | 文字列に変換。 |
 | `i.to_string(radix=16)` | 基数を指定して出力。リテラルからメソッドを呼ぶときは括弧が必要：`(42).to_string(radix=16)`。 |
 | `@string.parse_int("42")` | 文字列 → 整数。失敗時は `raise`。 |
@@ -62,7 +62,7 @@ test "numbers" {
   inspect((42).to_string(radix=16), content="2a")
   inspect((-7) / 2, content="-3")
   inspect('A'.to_int(), content="65")
-  inspect(Char::from_int(66), content="B")
+  debug_inspect((66).to_char(), content="Some('B')")
 }
 ```
 

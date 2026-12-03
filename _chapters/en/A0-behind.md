@@ -49,7 +49,7 @@ test "reference semantics" {
 |---|---|
 | Modify the caller's struct inside a function | Declare the field `mut` and assign directly. |
 | Modify the caller's integer inside a function | Use a `Ref[Int]` parameter and read/write `r.val`. |
-| Do not modify the caller inside a function | Pass a copy: `a.copy()`, `a[:].to_array()`, or construct a new value. |
+| Do not modify the caller inside a function | Pass a copy: `a.copy()`, `a[:].to_owned()`, or construct a new value. |
 | Shared mutable state | `Ref[T]` plus a closure, or a struct with `mut` fields. |
 
 ## Sugar reference {#sugar}

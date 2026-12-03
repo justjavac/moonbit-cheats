@@ -34,15 +34,15 @@ test "array" {
   let a = [3, 1, 2]
   a.push(4)
   a.sort()
-  inspect(a, content="[1, 2, 3, 4]")
-  inspect(a.map(x => x * 2), content="[2, 4, 6, 8]")
-  inspect(a.filter(x => x > 2), content="[3, 4]")
+  debug_inspect(a, content="[1, 2, 3, 4]")
+  debug_inspect(a.map(x => x * 2), content="[2, 4, 6, 8]")
+  debug_inspect(a.filter(x => x > 2), content="[3, 4]")
   inspect(a.fold(init=0, fn(acc, x) { acc + x }), content="10")
-  inspect(a[1:3], content="[2, 3]")
+  debug_inspect(a[1:3].to_owned(), content="[2, 3]")
 }
 ```
 
-> **セマンティクス** — 配列は**参照**です。関数に渡したあとでその場で変更すると、呼び出し側にも影響します。コピーが必要なときは `a.copy()` か `a[:].to_array()` を使ってください。
+> **セマンティクス** — 配列は**参照**です。関数に渡したあとでその場で変更すると、呼び出し側にも影響します。コピーが必要なときは `a.copy()` か `a[:].to_owned()` を使ってください。
 
 ## FixedArray とビュー {#fixed-array}
 
@@ -53,7 +53,7 @@ test "array" {
 | `f[i]` / `f[i] = v` | 固定長配列もインデックスの読み書きをサポート。 |
 | `f.length()` | 長さ。作成後は不変。 |
 | `f[:]` | `ArrayView[T]` に変換。 |
-| `v.to_array()` | ビューを独立した `Array` に戻す。 |
+| `v.to_owned()` | ビューを独立した `Array` に戻す。 |
 | `a[1:3]` | 配列のスライスはビューを生成し、コピーしない。 |
 
 ```moonbit
@@ -61,7 +61,7 @@ test "fixed array" {
   let f : FixedArray[Int] = FixedArray::make(3, 0)
   f[0] = 7
   inspect(f[0], content="7")
-  inspect(f[:].to_array(), content="[7, 0, 0]")
+  debug_inspect(f[:].to_owned(), content="[7, 0, 0]")
 }
 ```
 
@@ -91,7 +91,7 @@ test "fixed array" {
 test "map" {
   let m : Map[String, Int] = { "a": 1, "b": 2 }
   m["c"] = 3
-  inspect(m.get("a"), content="Some(1)")
+  debug_inspect(m.get("a"), content="Some(1)")
   inspect(m.get_or_default("z", 0), content="0")
   inspect(m.length(), content="3")
   let mut total = 0

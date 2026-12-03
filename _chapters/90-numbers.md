@@ -49,7 +49,7 @@ MoonBit 的整数字面量按**目标类型**重载：同一个 `1` 可以赋给
 | `b.to_int()` | `Byte` → `Int`。 |
 | `f.to_double()` | `Float` → `Double`。 |
 | `c.to_int()` | `Char` → Unicode 码点。 |
-| `Char::from_int(66)` | 码点 → `Char`。 |
+| `(66).to_char()` | 码点 → `Char?`；越界返回 `None`。 |
 | `i.to_string()` | 转字符串。 |
 | `i.to_string(radix=16)` | 指定进制输出；注意字面量调用要加括号：`(42).to_string(radix=16)`。 |
 | `@string.parse_int("42")` | 字符串 → 整数，失败 `raise`。 |
@@ -62,7 +62,7 @@ test "numbers" {
   inspect((42).to_string(radix=16), content="2a")
   inspect((-7) / 2, content="-3")
   inspect('A'.to_int(), content="65")
-  inspect(Char::from_int(66), content="B")
+  debug_inspect((66).to_char(), content="Some('B')")
 }
 ```
 

@@ -45,14 +45,13 @@ test "roundtrip" {
 
 | 读取 | 说明 |
 |---|---|
-| `j.value("key")` | 对象字段，返回 `Json?`。 |
+| `if j is Json::Object(m) { m.get("key") }` | 取对象字段（`Json?`）；`Json::value` 已弃用。 |
 | `j.item(0)` | 数组元素，返回 `Json?`。 |
 | `j.as_string()` | 取字符串，类型不符返回 `None`。 |
 | `j.as_number()` | 取数字（`Double?`）。 |
 | `j.as_bool()` / `j.as_null()` | 取布尔 / null。 |
 | `j.as_array()` | 取数组，返回 `Array[Json]?`。 |
-| `j.as_object()` | 取对象，返回 `Map[String, Json]?`。 |
-| `match j { Json::Object(m) => ...; _ => ... }` | 直接模式匹配七种构造器。 |
+| `match j { Json::Object(m) => ...; _ => ... }` | 直接模式匹配七种构造器，最通用。 |
 
 ```moonbit
 test "json tree" {
@@ -61,8 +60,11 @@ test "json tree" {
     "stars": @json.Json::number(42.0),
   })
   inspect(obj.stringify(), content="{\"name\":\"moon\",\"stars\":42}")
-  inspect(obj.value("name").is_empty(), content="false")
-  inspect(obj.as_object().is_empty(), content="false")
+  let name = match obj {
+    @json.Json::Object(m) => m.get("name")
+    _ => None
+  }
+  inspect(name is Some(_), content="true")
 }
 ```
 
