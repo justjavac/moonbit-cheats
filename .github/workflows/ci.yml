@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit
+        run: curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+      - name: Install Fus
+        run: moon install justjavac/fus/fus
+      - name: Check examples
+        run: moon check
+      - name: Test examples
+        run: moon test
+      - name: Prepare content
+        run: moon run --target native tools/prepare.mbtx
+      - name: Check site
+        run: fus check --root .
+      - name: Build site
+        run: fus build --root .
+      - name: Verify output
+        run: |
+          test -s public/index.html
+          grep -q 'id="data"' public/index.html
+          grep -q 'role="region"' public/index.html
+          ! grep -q 'template error' public/index.html
+          echo "index.html: $(wc -c < public/index.html) bytes"
