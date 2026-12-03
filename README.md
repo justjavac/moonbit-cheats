@@ -2,9 +2,9 @@
 
 A dense, single-page **MoonBit language cheat sheet** — syntax, standard library, error handling, async, FFI and toolchain, in one printable page.
 
-**Read it online → <https://justjavac.github.io/moonbit-cheats/>**
+**Read it online → <https://moonbit-cheats.justjavac.com/>**
 
-[简体中文](https://justjavac.github.io/moonbit-cheats/) · [繁體中文](https://justjavac.github.io/moonbit-cheats/zh-tw/) · [English](https://justjavac.github.io/moonbit-cheats/en/) · [日本語](https://justjavac.github.io/moonbit-cheats/ja/)
+[简体中文](https://moonbit-cheats.justjavac.com/) · [繁體中文](https://moonbit-cheats.justjavac.com/zh-tw/) · [English](https://moonbit-cheats.justjavac.com/en/) · [日本語](https://moonbit-cheats.justjavac.com/ja/)
 
 ## What's inside
 

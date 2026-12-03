@@ -1,7 +1,7 @@
 site:
   title: cheats.mbt
   description: A dense, single-page MoonBit language cheat sheet
-  url: https://justjavac.github.io/moonbit-cheats
+  url: https://moonbit-cheats.justjavac.com
 
 srcDir: content
 dest: public
