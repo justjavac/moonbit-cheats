@@ -1,0 +1,23 @@
+# 构建产物
+_build/
+public/
+.fus-cache/
+
+# Fus 预处理产物（由 tools/prepare.mbtx 生成）
+content/
+_data/
+_includes/toc-*.jinja
+
+# 临时预览片段
+_preview.py
+_preview*.html
+
+# MoonBit 生成的包接口
+pkg.generated.mbti
+
+# 日志与编辑器
+*.log
+.DS_Store
+.idea/
+.vscode/
+.workbuddy-ai/

@@ -1,0 +1,16 @@
+site:
+  title: cheats.mbt
+  description: A dense, single-page MoonBit language cheat sheet
+  url: https://justjavac.github.io/moonbit-cheats
+
+srcDir: content
+dest: public
+layouts: _layouts
+includes: _includes
+dataDir: _data
+static: static
+layout: base
+
+# prepare.mbtx 生成四语言页面，front matter 指定各自的 permalink
+permalink: /:path/
+plugins: []
