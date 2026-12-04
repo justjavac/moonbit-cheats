@@ -18,7 +18,7 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Install Fus
-        run: moon install justjavac/fus/fus
+        run: moon install justjavac/fus/fus@0.1.5
       - name: Check examples
         run: moon check --deny-warn
       - name: Test examples
