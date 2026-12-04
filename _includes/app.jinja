@@ -104,7 +104,11 @@
     Array.from(root.querySelectorAll("code")).forEach((el) => {
       if (el.closest("pre") || el.dataset.hl === "1") return;
       el.dataset.hl = "1";
-      el.innerHTML = hlCode(el.textContent);
+      try {
+        el.innerHTML = hlCode(el.textContent);
+      } catch (e) {
+        // 单个片段着色失败时保留原文，不影响其余功能
+      }
     });
   }
 
