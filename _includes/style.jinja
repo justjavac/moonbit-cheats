@@ -558,6 +558,10 @@ table.cheat.narrow-key th.col-expr, table.cheat.narrow-key td.col-expr {
 .hl-op, .tok-a { color: var(--tok-a); }
 .tok-i { color: var(--tok-i); }
 
+/* 表格与正文里的行内代码：只上色，不加重字重（代码块仍保持 600） */
+.book td code .hl-kw, .book th code .hl-kw,
+.book p code .hl-kw, .book li code .hl-kw { font-weight: 500; }
+
 /* ---------- 徽章 / 图标 ---------- */
 .badge, .ic {
   display: inline-flex;

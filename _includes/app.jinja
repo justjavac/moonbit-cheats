@@ -6,6 +6,108 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const T = (key, fallback) => (document.body && document.body.dataset[key]) || fallback;
 
+  /* ---------- 行内代码着色 ---------- */
+  // 构建期把行内代码交给 cmark，它会把单元格里的嵌套标签重新转义，
+  // 所以高亮只能放到运行时做：只处理 <pre> 之外、尚未着色的 code。
+  const HL_KEYWORDS = new Set([
+    "fn", "let", "mut", "match", "if", "else", "while", "for", "in", "return",
+    "raise", "try", "catch", "guard", "break", "continue", "type", "struct",
+    "enum", "trait", "impl", "pub", "priv", "async", "extern", "suberror",
+    "with", "derive", "true", "false", "is", "as", "not", "const", "test",
+    "open", "using", "init", "error", "self",
+  ]);
+  // 多字符优先，避免 `--deny-warn`、`_chapters/` 这类片段被染红
+  const HL_OPS = [
+    "...", "..=", "->", "=>", "==", "!=", "<=", ">=", "&&", "||", "|>", "::",
+    "..", "+", "*", ":", "=", "|", "<", ">", "?", "!", "&", "%", "^", "~",
+  ];
+  const hlEsc = (s) =>
+    s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const hlIdent = (c) => c !== undefined && /[A-Za-z0-9_]/.test(c);
+
+  function hlCode(src) {
+    let out = "";
+    let i = 0;
+    const n = src.length;
+    while (i < n) {
+      const c = src[i];
+      // 注释
+      if (c === "/" && src[i + 1] === "/") {
+        out += '<span class="hl-com">' + hlEsc(src.slice(i)) + "</span>";
+        break;
+      }
+      // 字符串
+      if (c === '"') {
+        let j = i + 1;
+        while (j < n) {
+          if (src[j] === "\\") j += 2;
+          else if (src[j] === '"') { j++; break; }
+          else j++;
+        }
+        out += '<span class="hl-str">' + hlEsc(src.slice(i, j)) + "</span>";
+        i = j;
+        continue;
+      }
+      // 字符字面量
+      if (c === "'") {
+        let j = i + 1;
+        if (j < n && src[j] === "\\") j += 2; else j += 1;
+        if (j < n && src[j] === "'") {
+          j++;
+          out += '<span class="hl-str">' + hlEsc(src.slice(i, j)) + "</span>";
+          i = j;
+          continue;
+        }
+        out += hlEsc(c);
+        i++;
+        continue;
+      }
+      // 数字（路径片段里的数字不着色）
+      if (c >= "0" && c <= "9") {
+        let j = i;
+        while (j < n) {
+          if (hlIdent(src[j])) j++;
+          else if (src[j] === "." && src[j + 1] >= "0" && src[j + 1] <= "9") j++;
+          else break;
+        }
+        const num = src.slice(i, j);
+        out += src[i - 1] === "/" ? hlEsc(num) : '<span class="hl-num">' + hlEsc(num) + "</span>";
+        i = j;
+        continue;
+      }
+      // 标识符：关键字 / 类型 / 方法名
+      if (hlIdent(c) && !(c >= "0" && c <= "9")) {
+        let j = i;
+        while (j < n && hlIdent(src[j])) j++;
+        const w = src.slice(i, j);
+        if (HL_KEYWORDS.has(w)) out += '<span class="hl-kw">' + w + "</span>";
+        else if (c >= "A" && c <= "Z" && w.length > 1) out += '<span class="hl-typ">' + w + "</span>";
+        else if (src[j] === "(" && src[i - 1] === ".") out += '<span class="hl-fn">' + w + "</span>";
+        else out += w;
+        i = j;
+        continue;
+      }
+      // 运算符
+      const op = HL_OPS.find((o) => src.startsWith(o, i));
+      if (op) {
+        out += '<span class="hl-op">' + hlEsc(op) + "</span>";
+        i += op.length;
+        continue;
+      }
+      out += hlEsc(c);
+      i++;
+    }
+    return out;
+  }
+
+  function highlightInlineCode(root) {
+    Array.from(root.querySelectorAll("code")).forEach((el) => {
+      if (el.closest("pre") || el.dataset.hl === "1") return;
+      el.dataset.hl = "1";
+      el.innerHTML = hlCode(el.textContent);
+    });
+  }
+
   /* ---------- fus 输出适配：表格与代码块 ---------- */
   const article = $("#content");
   if (article) {
@@ -55,6 +157,8 @@
       pre.parentNode.insertBefore(wrap, pre);
       wrap.appendChild(pre);
     });
+
+    highlightInlineCode(article);
   }
 
   /* ---------- 主题 ---------- */
