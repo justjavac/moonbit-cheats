@@ -27,7 +27,7 @@ Every key example is compiled with `moonc 1.0.0-rc1` in `examples/`.
 
 ```bash
 curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-moon install justjavac/fus/fus@0.1.5
+moon install justjavac/fus/fus@0.1.9
 
 ./build.sh            # generate public/
 python3 -m http.server 8000 --directory public
