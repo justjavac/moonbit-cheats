@@ -74,7 +74,7 @@ fn area(s : Shape) -> Double {
 | `for i = 0; i < n; i = i + 1 { ... }` | C 风格头部；可用 `,` 携带多个状态。 |
 | `for i = 0, sum = 0; i <= n; i = i + 1, sum = sum + i { } nobreak { sum }` | 多状态 + 循环正常结束时的取值。 |
 | `break` / `continue` | 跳出 / 继续当前循环；`break value` 让循环表达式返回 `value`。 |
-| `outer~: for x in xs { ... break outer~ v }` | 标签循环，可跨嵌套层跳出或继续。 |
+| `outer~: for x in xs { ... break outer~ v } nobreak { default }` | 标签循环；带值 `break` 时需要 `nobreak` 给出未提前退出的结果。 |
 
 ```moonbit
 test "loops" {

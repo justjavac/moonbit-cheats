@@ -14,10 +14,9 @@
 | `moon run cmd/main` | 运行可执行包。 |
 | `moon test` | 运行全部测试。 |
 | `moon test -u` | 更新 `inspect` 快照。 |
-| `moon test -p 包路径` | 只测指定包。 |
+| `moon test -p path/to/package` | 只测指定包，可多次指定。 |
 | `moon test path/to/file.mbt` | 只运行指定文件中的测试。 |
-| `moon test -i 3` | 只运行第 3 个测试；单文件时使用，也支持 `0-2` 区间。 |
-| `moon test -p 包名` | 只测试指定包。 |
+| `moon test -i 3` | 只运行第 3 个测试；单文件时使用，也支持 `0-2` 这样的左闭右开区间。 |
 | `moon fmt` | 格式化代码，并迁移旧语法。 |
 | `moon info` | 生成 `.mbti` 接口文件，审查 API 变化。 |
 | `moon doc --serve` | 本地起文档服务器（默认 127.0.0.1:3000）。 |
@@ -97,7 +96,7 @@ pkgtype(kind: "executable")
 | `pkgtype(kind: "executable")` | 可执行包。 |
 | `pkgtype(kind: "foreign_library")` | 导出符号的库。 |
 | `options(targets: { ... })` | 按后端筛选源文件。 |
-| `warnings = "-2-29"` | 关闭指定警告。 |
+| `warnings = "-unused_value-unused_package"` | 关闭指定警告。 |
 
 ## 测试 {#testing}
 
