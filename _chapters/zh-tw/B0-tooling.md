@@ -14,10 +14,9 @@
 | `moon run cmd/main` | 執行可執行套件。 |
 | `moon test` | 執行全部測試。 |
 | `moon test -u` | 更新 `inspect` 快照。 |
-| `moon test -p 包路径` | 只測指定套件。 |
+| `moon test -p path/to/package` | 只測指定套件，可重複指定。 |
 | `moon test path/to/file.mbt` | 只執行指定檔案中的測試。 |
-| `moon test -i 3` | 只執行第 3 個測試；單檔案時使用，也支援 `0-2` 區間。 |
-| `moon test -p 包名` | 只測試指定套件。 |
+| `moon test -i 3` | 只執行第 3 個測試；單檔案時使用，也支援 `0-2` 這類左閉右開區間。 |
 | `moon fmt` | 格式化程式碼，並遷移舊語法。 |
 | `moon info` | 產生 `.mbti` 介面檔案，審查 API 變動。 |
 | `moon doc --serve` | 本機啟動文件伺服器（預設 127.0.0.1:3000）。 |
@@ -52,7 +51,7 @@ hello/
 | 規則 | 說明 |
 |---|---|
 | 一個目錄 = 一個套件 | 目錄下必須有 `moon.pkg` 才會被辨識。 |
-| 套件名稱 = 路徑 | 相依裡寫 `用户名/模块/子目录`，呼叫時用 `@子目录名.函数()`。 |
+| 套件名稱 = 路徑 | 相依裡寫 `使用者/模組/子目錄`，呼叫時用 `@子目錄.函式()`。 |
 | `*_test.mbt` | 黑箱測試，只能看到 `pub` 的 API。 |
 | `*_wbtest.mbt` | 白箱測試，可以測試私有實作。 |
 | 檔案順序無關 | 同一套件內檔案順序不影響編譯。 |
@@ -68,12 +67,12 @@ repository = "https://github.com/justjavac/hello"
 license = "Apache-2.0"
 keywords = [ "demo" ]
 preferred_target = "js"
-description = "示例模块"
+description = "範例模組"
 ```
 
 | 欄位 | 說明 |
 |---|---|
-| `name` | 發布名稱，格式 `用户名/模块名`。 |
+| `name` | 發布名稱，格式 `使用者/模組`。 |
 | `version` | 語意化版本。 |
 | `preferred_target` | `moon run` / `moon test` 的預設後端。 |
 | `readme` / `repository` / `license` | 發布頁顯示的資訊。 |
@@ -97,7 +96,7 @@ pkgtype(kind: "executable")
 | `pkgtype(kind: "executable")` | 可執行套件。 |
 | `pkgtype(kind: "foreign_library")` | 匯出符號的函式庫。 |
 | `options(targets: { ... })` | 依後端篩選原始碼檔案。 |
-| `warnings = "-2-29"` | 關閉指定警告。 |
+| `warnings = "-unused_value-unused_package"` | 關閉指定警告。 |
 
 ## 測試 {#testing}
 
@@ -105,7 +104,7 @@ pkgtype(kind: "executable")
 |---|---|
 | `test "name" { ... }` | 具名測試區塊。 |
 | `test { ... }` | 匿名測試區塊。 |
-| `inspect(value, content="期望值")` | 快照斷言；`moon test -u` 自動更新。 |
+| `inspect(value, content="預期值")` | 快照斷言；`moon test -u` 自動更新。 |
 | `inspect(value)` | 先留空，執行 `-u` 填入實際值。 |
 | `debug_inspect(value, content=...)` | 用 `Debug` 呈現；陣列、`Option`、`Map` 等容器用它。 |
 | `@json.json_inspect(value, content={ ... })` | 結構化快照，輸出更易讀。 |
@@ -129,11 +128,11 @@ test "inspect" {
 
 | 寫法 / 命令 | 說明 |
 |---|---|
-| `/// 文档注释` | 產生 API 文件；其中的程式碼區塊會被 `moon test` 檢查。 |
+| `/// 文件註解` | 產生 API 文件；其中的程式碼區塊會被 `moon test` 檢查。 |
 | `moon doc --serve` | 本機預覽文件。 |
 | `moon info` | 更新 `.mbti`，檢查公開 API 是否意外變動。 |
 | `moon login` | 登入 mooncakes.io 帳號。 |
 | `moon publish` | 發布目前版本。 |
-| `moon add 用户/包@0.1.0` | 引用指定版本。 |
+| `moon add 使用者/套件@0.1.0` | 引用指定版本。 |
 
 > **注意** {{bad}} —— 不要把 `_build/` 提交到儲存庫；建置產物與介面檔案都應由 `moon` 重新產生。

@@ -65,7 +65,7 @@ extern "C" fn host_now() -> Double = "monotonic_now"
 | `pkgtype(kind: "foreign_library")` | 导出符号给外部调用的库，配合 `#export_name`。 |
 | `options(targets: { "a.mbt": ["js"] })` | 按后端筛选源文件。 |
 | `options(targets: { "b.mbt": ["not", "js"] })` | 排除某个后端。 |
-| `warnings = "-2-29"` | 关闭指定警告（如未使用变量、未使用包）。 |
+| `warnings = "-unused_value-unused_package"` | 关闭指定警告（如未使用变量、未使用包）。 |
 
 ```text
 options(

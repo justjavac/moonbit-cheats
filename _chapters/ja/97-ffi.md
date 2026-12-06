@@ -65,7 +65,7 @@ extern "C" fn host_now() -> Double = "monotonic_now"
 | `pkgtype(kind: "foreign_library")` | 外部から呼び出せるようシンボルをエクスポートするライブラリ。`#export_name` と組み合わせる。 |
 | `options(targets: { "a.mbt": ["js"] })` | バックエンド別にソースファイルを絞り込む。 |
 | `options(targets: { "b.mbt": ["not", "js"] })` | 特定のバックエンドを除外。 |
-| `warnings = "-2-29"` | 指定した警告を無効化（未使用変数、未使用パッケージなど）。 |
+| `warnings = "-unused_value-unused_package"` | 指定した警告を無効化（未使用変数、未使用パッケージなど）。 |
 
 ```text
 options(

@@ -43,7 +43,8 @@ MoonBit integer literals are overloaded by **target type**: the same `1` can be 
 |---|---|
 | `i.to_int64()` | `Int` → `Int64`. |
 | `i.to_double()` | Integer → `Double`. |
-| `i.to_uint()` | Signed → unsigned (bitwise reinterpretation). |
+| `i.reinterpret_as_uint()` | Signed → unsigned (bitwise reinterpretation). |
+| `i.to_uint()` {{dep}} | Old spelling; use `reinterpret_as_uint()` instead. |
 | `d.to_int()` | `Double` → `Int`, **truncating** the fractional part. |
 | `d.to_int64()` | `Double` → `Int64`. |
 | `b.to_int()` | `Byte` → `Int`. |

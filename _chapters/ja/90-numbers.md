@@ -43,7 +43,8 @@ MoonBit の整数リテラルは**対象の型**に応じてオーバーロー�
 |---|---|
 | `i.to_int64()` | `Int` → `Int64`。 |
 | `i.to_double()` | 整数 → `Double`。 |
-| `i.to_uint()` | 符号付き → 符号なし（ビット列の再解釈）。 |
+| `i.reinterpret_as_uint()` | 符号付き → 符号なし（ビット列の再解釈）。 |
+| `i.to_uint()` {{dep}} | 古い書き方。`reinterpret_as_uint()` を使ってください。 |
 | `d.to_int()` | `Double` → `Int`。小数部を**切り捨て**。 |
 | `d.to_int64()` | `Double` → `Int64`。 |
 | `b.to_int()` | `Byte` → `Int`。 |

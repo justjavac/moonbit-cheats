@@ -65,7 +65,7 @@ extern "C" fn host_now() -> Double = "monotonic_now"
 | `pkgtype(kind: "foreign_library")` | Library that exports symbols for external calls, paired with `#export_name`. |
 | `options(targets: { "a.mbt": ["js"] })` | Filter source files by backend. |
 | `options(targets: { "b.mbt": ["not", "js"] })` | Exclude a backend. |
-| `warnings = "-2-29"` | Disable specific warnings (e.g. unused variables, unused packages). |
+| `warnings = "-unused_value-unused_package"` | Disable specific warnings (e.g. unused variables, unused packages). |
 
 ```text
 options(

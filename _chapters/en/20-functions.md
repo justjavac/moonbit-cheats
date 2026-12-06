@@ -113,4 +113,4 @@ test "closures" {
 | `extern "js" fn f() -> Int = "() => 1"` | JS-backend FFI; the body is JavaScript source. |
 | `extern "C" fn f(x : Int) -> Int = "c_symbol"` | Native-backend FFI. |
 
-> **Pitfall** {{bad}} — Top-level functions are mutually recursive by default, but **local functions** that are mutually recursive need a forward declaration; if you hit an "unbound identifier" error, move one of them to top level.
+> **Pitfall** {{bad}} — Top-level functions are mutually recursive by default, and a local `fn` can recurse into itself, but **local functions cannot call each other mutually**. If you hit an "unbound identifier" error, move one of them to top level.

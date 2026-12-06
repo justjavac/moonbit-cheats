@@ -65,7 +65,7 @@ extern "C" fn host_now() -> Double = "monotonic_now"
 | `pkgtype(kind: "foreign_library")` | 匯出符號給外部呼叫的函式庫，配合 `#export_name`。 |
 | `options(targets: { "a.mbt": ["js"] })` | 依後端篩選原始碼檔案。 |
 | `options(targets: { "b.mbt": ["not", "js"] })` | 排除某個後端。 |
-| `warnings = "-2-29"` | 關閉指定警告（如未使用變數、未使用套件）。 |
+| `warnings = "-unused_value-unused_package"` | 關閉指定警告（如未使用變數、未使用套件）。 |
 
 ```text
 options(

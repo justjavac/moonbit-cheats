@@ -74,7 +74,7 @@ fn area(s : Shape) -> Double {
 | `for i = 0; i < n; i = i + 1 { ... }` | C スタイルのヘッダ。`,` で複数の状態を持てる。 |
 | `for i = 0, sum = 0; i <= n; i = i + 1, sum = sum + i { } nobreak { sum }` | 複数状態 + ループ正常終了時の値。 |
 | `break` / `continue` | 現在のループを抜ける / 続ける。`break value` はループ式に `value` を返させる。 |
-| `outer~: for x in xs { ... break outer~ v }` | ラベル付きループ。ネストを越えて脱出・継続できる。 |
+| `outer~: for x in xs { ... break outer~ v } nobreak { default }` | ラベル付きループ。値付き `break` には、早期脱出しない場合の値を返す `nobreak` が必要。 |
 
 ```moonbit
 test "loops" {

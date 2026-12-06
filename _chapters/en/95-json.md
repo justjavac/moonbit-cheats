@@ -46,11 +46,13 @@ test "roundtrip" {
 | Accessor | Description |
 |---|---|
 | `if j is Json::Object(m) { m.get("key") }` | Object field (`Json?`); `Json::value` is deprecated. |
-| `j.item(0)` | Array element, returns `Json?`. |
-| `j.as_string()` | Get the string; returns `None` on type mismatch. |
-| `j.as_number()` | Get the number (`Double?`). |
-| `j.as_bool()` / `j.as_null()` | Get the boolean / null. |
-| `j.as_array()` | Get the array, returns `Array[Json]?`. |
+| `if j is Json::Array(a) { a.get(0) } else { None }` | Array element (`Json?`). |
+| `if j is Json::String(s) { Some(s) } else { None }` | Get the string; returns `None` on type mismatch. |
+| `if j is Json::Number(n, ..) { Some(n) } else { None }` | Get the number (`Double?`). |
+| `if j is Json::True { Some(true) } else if j is Json::False { Some(false) } else { None }` | Get the boolean. |
+| `if j is Json::Null { Some(()) } else { None }` | Test for null. |
+| `if j is Json::Array(a) { Some(a) } else { None }` | Get the array (`ArrayView[Json]?`). |
+| `j.item(0)` / `j.as_string()` / `j.as_number()` / `j.as_bool()` / `j.as_null()` / `j.as_array()` {{dep}} | Legacy accessors, all deprecated; use the pattern matches above. |
 | `match j { Json::Object(m) => ...; _ => ... }` | Pattern-match the seven constructors directly — the general form. |
 
 ```moonbit
@@ -73,10 +75,10 @@ test "json tree" {
 | Derive form | Effect |
 |---|---|
 | `#derive(ToJson(style="legacy"))` | `{"$tag":"A","x":1}`, keeps the tag field. |
-| `#derive(ToJson(style="flat"))` | `["A", 1]`, more compact. |
+| `#derive(ToJson(style="flat"))` | `["A",{"x":1}]`, more compact; labeled payloads remain objects. |
 | `#derive(FromJson(style="legacy"))` | Used paired with the matching style. |
-| `#derive(ToJson(fields(x(rename="X"))))` | Field renaming (coarse-grained control). |
+| `#derive(ToJson(fields(x(rename="X"))))` | Field renaming (structs only, coarse-grained control). |
 
-> **Note** — Derive parameters are only good for coarse adjustments; when you need precise control over field layout, write `impl ToJson for T with to_json(self) { ... }` by hand.
+> **Note** — The behavior of these derive parameters may still change. They are only good for coarse adjustments; when you need precise control over field layout, write `impl ToJson for T with to_json(self) { ... }` by hand.
 
 > **Note** {{bad}} — `Json`'s `Number` is stored as a `Double`, so integers beyond 2^53 lose precision; to preserve large integers exactly, parse with `preserve_number_repr=true` or encode them as strings.

@@ -77,4 +77,4 @@ fn classify(x : Int) -> String {
 | `loop { ... }` | `for state = init { ... }` または `while true { ... }` |
 | ビュー上の `.to_string()` | `.to_owned()` |
 
-> **提案** — ツールチェーンを更新したら、まず `moon fmt`（旧構文の一部を移行します）を実行し、次に `moon check` を実行して、非推奨警告に従って 1 つずつ置き換えてください。`moon explain --diagnostic <编号>` で各診断の公式説明を確認できます。
+> **提案** — ツールチェーンを更新したら、まず `moon fmt`（旧構文の一部を移行します）を実行し、次に `moon check` を実行して、非推奨警告に従って 1 つずつ置き換えてください。`moon explain --diagnostic <ID または名前>` で各診断の公式説明を確認できます。

@@ -74,7 +74,7 @@ fn area(s : Shape) -> Double {
 | `for i = 0; i < n; i = i + 1 { ... }` | C 風格頭部；可用 `,` 攜帶多個狀態。 |
 | `for i = 0, sum = 0; i <= n; i = i + 1, sum = sum + i { } nobreak { sum }` | 多狀態 + 迴圈正常結束時的取值。 |
 | `break` / `continue` | 跳出 / 繼續目前迴圈；`break value` 讓迴圈運算式回傳 `value`。 |
-| `outer~: for x in xs { ... break outer~ v }` | 標籤迴圈，可跨巢狀層跳出或繼續。 |
+| `outer~: for x in xs { ... break outer~ v } nobreak { default }` | 標籤迴圈；帶值 `break` 時需要 `nobreak` 提供未提前離開的結果。 |
 
 ```moonbit
 test "loops" {

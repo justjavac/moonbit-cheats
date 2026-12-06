@@ -56,7 +56,7 @@ pub(all) enum Shape {
 | `p.x` | Named field access. |
 | `p.0` | Positional field access on a tuple struct. |
 | `p.y = 3` | Legal only when the field is declared `mut` and `p` is writable. |
-| `Shape::Circle(radius=1.0)` | Enum constructor; labeled arguments use `名字=` or `名字~`. |
+| `Shape::Circle(radius=1.0)` | Enum constructor; labeled arguments use `name=` or `name~`. |
 | `Shape::Empty` | A no-argument constructor is just a value. |
 | `(1, "a")` | Tuple; element types may differ. |
 | `()` | The unit value, which is also the unit type; functions without a return value return it. |

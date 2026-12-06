@@ -43,7 +43,8 @@ MoonBit 的整數字面量依**目標型別**多載：同一個 `1` 可以賦給
 |---|---|
 | `i.to_int64()` | `Int` → `Int64`。 |
 | `i.to_double()` | 整數 → `Double`。 |
-| `i.to_uint()` | 有號 → 無號（按位重新解釋）。 |
+| `i.reinterpret_as_uint()` | 有號 → 無號（按位重新解釋）。 |
+| `i.to_uint()` {{dep}} | 舊寫法，請改用 `reinterpret_as_uint()`。 |
 | `d.to_int()` | `Double` → `Int`，**截斷**小數部分。 |
 | `d.to_int64()` | `Double` → `Int64`。 |
 | `b.to_int()` | `Byte` → `Int`。 |

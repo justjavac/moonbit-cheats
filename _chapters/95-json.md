@@ -46,11 +46,13 @@ test "roundtrip" {
 | 读取 | 说明 |
 |---|---|
 | `if j is Json::Object(m) { m.get("key") }` | 取对象字段（`Json?`）；`Json::value` 已弃用。 |
-| `j.item(0)` | 数组元素，返回 `Json?`。 |
-| `j.as_string()` | 取字符串，类型不符返回 `None`。 |
-| `j.as_number()` | 取数字（`Double?`）。 |
-| `j.as_bool()` / `j.as_null()` | 取布尔 / null。 |
-| `j.as_array()` | 取数组，返回 `Array[Json]?`。 |
+| `if j is Json::Array(a) { a.get(0) } else { None }` | 取数组元素（`Json?`）。 |
+| `if j is Json::String(s) { Some(s) } else { None }` | 取字符串，类型不符返回 `None`。 |
+| `if j is Json::Number(n, ..) { Some(n) } else { None }` | 取数字（`Double?`）。 |
+| `if j is Json::True { Some(true) } else if j is Json::False { Some(false) } else { None }` | 取布尔值。 |
+| `if j is Json::Null { Some(()) } else { None }` | 判断 null。 |
+| `if j is Json::Array(a) { Some(a) } else { None }` | 取数组（`ArrayView[Json]?`）。 |
+| `j.item(0)` / `j.as_string()` / `j.as_number()` / `j.as_bool()` / `j.as_null()` / `j.as_array()` {{dep}} | 旧访问器，均已被弃用，请改用上面的模式匹配。 |
 | `match j { Json::Object(m) => ...; _ => ... }` | 直接模式匹配七种构造器，最通用。 |
 
 ```moonbit
@@ -73,10 +75,10 @@ test "json tree" {
 | 派生写法 | 效果 |
 |---|---|
 | `#derive(ToJson(style="legacy"))` | `{"$tag":"A","x":1}`，保留标签字段。 |
-| `#derive(ToJson(style="flat"))` | `["A", 1]`，更紧凑。 |
+| `#derive(ToJson(style="flat"))` | `["A",{"x":1}]`，更紧凑；带标签参数仍组成对象。 |
 | `#derive(FromJson(style="legacy"))` | 与对应样式配对使用。 |
-| `#derive(ToJson(fields(x(rename="X"))))` | 字段重命名（粗粒度控制）。 |
+| `#derive(ToJson(fields(x(rename="X"))))` | 字段重命名（仅结构体，粗粒度控制）。 |
 
-> **注意** — 派生参数只适合粗粒度调整；需要精确控制字段布局时，手写 `impl ToJson for T with to_json(self) { ... }`。
+> **注意** — 这些派生参数的行为仍可能变化，只适合粗粒度调整；需要精确控制字段布局时，手写 `impl ToJson for T with to_json(self) { ... }`。
 
 > **注意** {{bad}} — `Json` 的 `Number` 用 `Double` 存储，超过 2^53 的整数会丢精度；需要精确保留大整数时，用 `preserve_number_repr=true` 解析，或把大整数编码成字符串。
