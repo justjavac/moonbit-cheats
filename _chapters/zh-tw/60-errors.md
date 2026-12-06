@@ -100,7 +100,7 @@ test "catch" {
 |---|---|
 | 可復原的輸入錯誤、IO 失敗 | `suberror` + `raise`，或 `Result[T, E]` |
 | 函式庫的公開 API 需要呼叫端明確處理 | `Result[T, E]` 回傳值 |
-| 內部實作、原型、指令碼 | `raise` 泛型錯誤 + `catch { _ => 默认值 }` |
+| 內部實作、原型、指令碼 | `raise` 泛型錯誤 + `catch { _ => 預設值 }` |
 | 測試中的斷言失敗 | `fail("...")` 或 `assert_eq` |
 | 不可復原的不變量破壞 | `panic()` / `abort()` |
 

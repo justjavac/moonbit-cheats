@@ -74,7 +74,7 @@ fn area(s : Shape) -> Double {
 | `for i = 0; i < n; i = i + 1 { ... }` | C-style header; use `,` to carry multiple states. |
 | `for i = 0, sum = 0; i <= n; i = i + 1, sum = sum + i { } nobreak { sum }` | Multiple states plus the value taken when the loop ends normally. |
 | `break` / `continue` | Break out of / continue the current loop; `break value` makes the loop expression return `value`. |
-| `outer~: for x in xs { ... break outer~ v }` | Labeled loop; break or continue across nested levels. |
+| `outer~: for x in xs { ... break outer~ v } nobreak { default }` | Labeled loop; a valued `break` needs `nobreak` to supply the no-break result. |
 
 ```moonbit
 test "loops" {

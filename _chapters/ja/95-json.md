@@ -46,11 +46,13 @@ test "roundtrip" {
 | 読み取り | 説明 |
 |---|---|
 | `if j is Json::Object(m) { m.get("key") }` | オブジェクトのフィールド（`Json?`）。`Json::value` は非推奨。 |
-| `j.item(0)` | 配列の要素。`Json?` を返す。 |
-| `j.as_string()` | 文字列を取り出す。型が合わなければ `None`。 |
-| `j.as_number()` | 数値を取り出す（`Double?`）。 |
-| `j.as_bool()` / `j.as_null()` | 真偽値 / null を取り出す。 |
-| `j.as_array()` | 配列を取り出す。`Array[Json]?` を返す。 |
+| `if j is Json::Array(a) { a.get(0) } else { None }` | 配列の要素（`Json?`）。 |
+| `if j is Json::String(s) { Some(s) } else { None }` | 文字列を取り出す。型が合わなければ `None`。 |
+| `if j is Json::Number(n, ..) { Some(n) } else { None }` | 数値を取り出す（`Double?`）。 |
+| `if j is Json::True { Some(true) } else if j is Json::False { Some(false) } else { None }` | 真偽値を取り出す。 |
+| `if j is Json::Null { Some(()) } else { None }` | null かどうかを判定する。 |
+| `if j is Json::Array(a) { Some(a) } else { None }` | 配列を取り出す（`ArrayView[Json]?`）。 |
+| `j.item(0)` / `j.as_string()` / `j.as_number()` / `j.as_bool()` / `j.as_null()` / `j.as_array()` {{dep}} | 古いアクセサ。すべて非推奨なので、上のパターンマッチを使うこと。 |
 | `match j { Json::Object(m) => ...; _ => ... }` | 7 種のコンストラクタを直接パターンマッチ。 |
 
 ```moonbit
@@ -73,10 +75,10 @@ test "json tree" {
 | 派生の書き方 | 効果 |
 |---|---|
 | `#derive(ToJson(style="legacy"))` | `{"$tag":"A","x":1}`。タグフィールドを保持。 |
-| `#derive(ToJson(style="flat"))` | `["A", 1]`。よりコンパクト。 |
+| `#derive(ToJson(style="flat"))` | `["A",{"x":1}]`。よりコンパクト。ラベル付き引数はオブジェクトのまま。 |
 | `#derive(FromJson(style="legacy"))` | 対応するスタイルと組で使う。 |
-| `#derive(ToJson(fields(x(rename="X"))))` | フィールド名の変更（粗い粒度の制御）。 |
+| `#derive(ToJson(fields(x(rename="X"))))` | フィールド名の変更（構造体のみ、粗い粒度の制御）。 |
 
-> **注意** — 派生パラメータは粗い粒度の調整にのみ適します。フィールド配置を正確に制御したいときは `impl ToJson for T with to_json(self) { ... }` を手書きしてください。
+> **注意** — これらの派生パラメータの挙動はまだ変わる可能性があります。粗い粒度の調整にのみ適します。フィールド配置を正確に制御したいときは `impl ToJson for T with to_json(self) { ... }` を手書きしてください。
 
 > **注意** {{bad}} — `Json` の `Number` は `Double` で保存されるため、2^53 を超える整数は精度を失います。大きな整数を正確に保つ必要があるときは `preserve_number_repr=true` でパースするか、大きな整数を文字列としてエンコードしてください。

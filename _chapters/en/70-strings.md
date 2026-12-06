@@ -8,12 +8,11 @@
 |---|---|
 | `"hello"` | String literal. |
 | `"line\nbreak"` | Escapes: `\n`, `\t`, `\\`, `\"`, `\u{1F600}`. |
-| `"Hello, \{name}!"` | **Interpolation**: `\{表达式}` renders via `Show`. |
-| `"x = \{x + 1}"` | Simple expressions are allowed in interpolation. |
-| `"\{p}"` {{bad}} | String literals and quotes cannot appear in interpolation; extract a variable first, then interpolate. |
+| `"Hello, \{name}!"` | **Interpolation**: `\{expression}` renders via `Show`. |
+| `"x = \{x + 1}"` | Simple expressions are allowed in interpolation; string literals work there too. |
 | `'a'` / `'\n'` / `'中'` | Character literal; `Char` is a Unicode scalar value. |
 | `b"abc"` | Byte-string literal, type `Bytes`. |
-| `#\|第一行`<br>`#\|第二行` | Multiline string: each line starts with `#\|`, preserving newlines. |
+| `#\|first line`<br>`#\|second line` | Multiline string: each line starts with `#\|`, preserving newlines. |
 
 ```moonbit
 test "interpolation" {

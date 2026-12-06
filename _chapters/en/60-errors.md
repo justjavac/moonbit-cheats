@@ -100,7 +100,7 @@ test "catch" {
 |---|---|
 | Recoverable input errors, IO failures | `suberror` + `raise`, or `Result[T, E]` |
 | A library's public API needs explicit handling by callers | `Result[T, E]` return value |
-| Internal code, prototypes, scripts | `raise` a generic error + `catch { _ => 默认值 }` |
+| Internal code, prototypes, scripts | `raise` a generic error + `catch { _ => default }` |
 | Assertion failure in tests | `fail("...")` or `assert_eq` |
 | Unrecoverable broken invariant | `panic()` / `abort()` |
 
