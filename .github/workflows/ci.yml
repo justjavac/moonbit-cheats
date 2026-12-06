@@ -18,7 +18,7 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Install Fus
-        run: moon install justjavac/fus/fus@0.1.5
+        run: moon install justjavac/fus/fus@0.1.9
       - name: Check examples
         run: moon check --deny-warn
       - name: Test examples
@@ -31,8 +31,10 @@ jobs:
         run: fus build --root .
       - name: Verify output
         run: |
-          test -s public/index.html
-          grep -q 'id="data"' public/index.html
-          grep -q 'role="region"' public/index.html
-          ! grep -q 'template error' public/index.html
-          echo "index.html: $(wc -c < public/index.html) bytes"
+          for page in public/index.html public/zh-tw/index.html public/en/index.html public/ja/index.html; do
+            test -s "$page"
+            grep -q 'id="data"' "$page"
+            grep -q 'role="region"' "$page"
+            ! grep -q 'template error' "$page"
+            echo "$page: $(wc -c < "$page") bytes"
+          done
