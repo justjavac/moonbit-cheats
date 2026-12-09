@@ -77,9 +77,9 @@
 
   <main class="main" id="top">
     <div class="page-head">
-{% if language != "en" %}      <p class="page-kicker">MoonBit Language Cheat Sheet</p>
+{% if language == "ja" %}      <p class="page-kicker">MoonBit Language Cheat Sheet</p>
 {% endif %}      <h1 class="page-title">{{ data.ui[language].title }}</h1>
-      <p class="page-desc">{{ data.ui[language].desc }}</p>
+      <p class="page-desc">{{ data.ui[language].desc }} · <code>{{ data.ui[language].compiler }}</code> · {{ data.ui[language].built_prefix }}<a href="https://fus.justjavac.com/" target="_blank" rel="noopener">Fus</a>{{ data.ui[language].built_suffix }}</p>
     </div>
 
     <article class="book" id="content">

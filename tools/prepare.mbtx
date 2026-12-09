@@ -381,6 +381,11 @@ fn yaml_quote(s : String) -> String {
 }
 
 ///|
+fn compiler_version() -> String {
+  "moonc 1.0.0-rc2"
+}
+
+///|
 fn ui_pairs(code : String) -> Array[(String, String)] {
   let p : Array[(String, String)] = []
   if code == "en" {
@@ -409,6 +414,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
     p.push(("foot_content", "Content CC BY-SA 4.0"))
     p.push(("foot_built", "Built with Fus"))
     p.push(("foot_code", "Code Apache-2.0"))
+    p.push(("compiler", compiler_version()))
+    p.push(("built_prefix", "Built with "))
+    p.push(("built_suffix", ""))
   } else if code == "zh-tw" {
     p.push(("html_lang", "zh-TW"))
     p.push(("title", "MoonBit 語言速查表"))
@@ -435,6 +443,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
     p.push(("foot_content", "內容 CC BY-SA 4.0"))
     p.push(("foot_built", "頁面由 Fus 建置"))
     p.push(("foot_code", "程式碼 Apache-2.0"))
+    p.push(("compiler", compiler_version()))
+    p.push(("built_prefix", "頁面由 "))
+    p.push(("built_suffix", " 建置"))
   } else if code == "ja" {
     p.push(("html_lang", "ja"))
     p.push(("title", "MoonBit 言語チートシート"))
@@ -461,6 +472,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
     p.push(("foot_content", "内容 CC BY-SA 4.0"))
     p.push(("foot_built", "Fus で生成"))
     p.push(("foot_code", "コード Apache-2.0"))
+    p.push(("compiler", compiler_version()))
+    p.push(("built_prefix", ""))
+    p.push(("built_suffix", " で生成"))
   } else {
     p.push(("html_lang", "zh-CN"))
     p.push(("title", "MoonBit 语言速查表"))
@@ -487,6 +501,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
     p.push(("foot_content", "内容 CC BY-SA 4.0"))
     p.push(("foot_built", "页面由 Fus 构建"))
     p.push(("foot_code", "代码 Apache-2.0"))
+    p.push(("compiler", compiler_version()))
+    p.push(("built_prefix", "页面由 "))
+    p.push(("built_suffix", " 构建"))
   }
   p
 }
