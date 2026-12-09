@@ -2,7 +2,7 @@
 
 MoonBit is an end-to-end language toolchain for cloud and edge computing that compiles to four backends: **Wasm**, **Wasm GC**, **JavaScript**, and **Native**. It packs algebraic data types, pattern matching, traits, checked error handling, and async into a compact syntax, and ships with its own build system, package manager, testing, and documentation tools.
 
-This page is a **single-page cheat sheet**: it lists syntax and standard library usage by topic, aimed at people who already program and need a quick lookup. The syntax follows `moonc 1.0.0-rc1`, and key examples are verified by local compilation.
+This page is a **single-page cheat sheet**: it lists syntax and standard library usage by topic, aimed at people who already program and need a quick lookup. The syntax follows `moonc 1.0.0-rc2`, and key examples are verified by local compilation.
 
 ## Thirty-second start {#quickstart}
 

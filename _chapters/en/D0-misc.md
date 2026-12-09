@@ -23,7 +23,7 @@
 | Languages | Simplified Chinese, Traditional Chinese, English, Japanese — switch in the top bar. Anchors stay identical across locales. |
 | Content license | CC BY-SA 4.0. |
 | Code license | Apache-2.0. |
-| Toolchain | `moonc 1.0.0-rc1`. |
+| Toolchain | `moonc 1.0.0-rc2`. |
 
 ## Printing and PDF {#print}
 
