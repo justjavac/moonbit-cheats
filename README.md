@@ -14,7 +14,7 @@ A dense, single-page **MoonBit language cheat sheet** — syntax, standard libra
 - generics and traits, error handling, strings, collections, numbers
 - JSON, async, FFI and backends, toolchain, idioms
 
-Every key example is compiled with `moonc 1.0.0-rc1` in `examples/`.
+Every key example is compiled with `moonc 1.0.0-rc2` in `examples/`.
 
 ## Features
 
@@ -27,7 +27,7 @@ Every key example is compiled with `moonc 1.0.0-rc1` in `examples/`.
 
 ```bash
 curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-moon install justjavac/fus/fus@0.1.9
+moon install justjavac/fus/fus@0.2.0
 
 ./build.sh            # generate public/
 python3 -m http.server 8000 --directory public
