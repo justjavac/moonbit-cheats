@@ -5,6 +5,9 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const T = (key, fallback) => (document.body && document.body.dataset[key]) || fallback;
+  const reduceMotion = !!(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   /* ---------- 行内代码着色 ---------- */
   // 构建期把行内代码交给 cmark，它会把单元格里的嵌套标签重新转义，
@@ -197,6 +200,29 @@
   const filterEmpty = $("#filter-empty");
   const filterClear = $("#filter-clear");
   let filterOpen = false;
+  let filterHits = [];
+  let filterHitIndex = -1;
+
+  /* 把正文拆成可过滤单元：表格行、段落/列表/引用/代码块；小写文本只计算一次。 */
+  const filterUnits = [];
+  const sectionInfo = [];
+  if (article) {
+    $$(".sec", article).forEach((sec) => {
+      let headText = "";
+      for (const child of Array.from(sec.children)) {
+        if (child.matches(".sec-head, .sub-head, .minor-head")) {
+          headText += " " + child.textContent.toLowerCase();
+        } else if (child.matches("p, ul, ol, blockquote, .code-block")) {
+          filterUnits.push({ el: child, sec, kind: "block", text: child.textContent.toLowerCase() });
+        } else if (child.classList.contains("table-wrap")) {
+          $$("tbody tr", child).forEach((tr) => {
+            filterUnits.push({ el: tr, sec, kind: "row", text: tr.textContent.toLowerCase() });
+          });
+        }
+      }
+      sectionInfo.push({ sec, headText });
+    });
+  }
 
   /* 搜索栏是固定浮层：展开时用 --search-h 把正文与侧栏一起向下推，避免遮挡。 */
   function syncSearchOffset() {
@@ -235,41 +261,141 @@
       if (filterEmpty) filterEmpty.hidden = true;
       return;
     }
-    const tpl = T("matches", "{n} matches");
-    const text = hits > 0 ? tpl.replace("{n}", String(hits)) : T("noMatch", "No matches");
+    const countText = T("matches", "{n} matches").replace("{n}", String(hits));
+    const statusText = hits > 0 ? countText : T("noMatch", "No matches");
     if (filterCount) {
       filterCount.hidden = false;
-      filterCount.textContent = text;
+      filterCount.textContent = countText;
     }
-    if (filterStatus) filterStatus.textContent = text;
+    if (filterStatus) filterStatus.textContent = statusText;
     if (filterEmpty) filterEmpty.hidden = hits > 0;
+  }
+
+  /* 高亮用 <mark class="q"> 包裹命中文本，清理时还原为纯文本节点。 */
+  function clearMarks() {
+    if (!article) return;
+    const parents = new Set();
+    $$("mark.q", article).forEach((m) => {
+      const parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parents.add(parent);
+    });
+    parents.forEach((p) => p.normalize());
+  }
+
+  function highlightIn(el, query) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.length) return NodeFilter.FILTER_REJECT;
+        if (node.parentNode && node.parentNode.closest && node.parentNode.closest("mark.q")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const nodes = [];
+    let node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    for (const n of nodes) {
+      const text = n.nodeValue;
+      const lower = text.toLowerCase();
+      // 极少数语言大小写转换会改变长度，跳过以免切片错位。
+      if (lower.length !== text.length) continue;
+      let idx = lower.indexOf(query);
+      if (idx < 0) continue;
+      const frag = document.createDocumentFragment();
+      let pos = 0;
+      while (idx >= 0) {
+        if (idx > pos) frag.appendChild(document.createTextNode(text.slice(pos, idx)));
+        const mark = document.createElement("mark");
+        mark.className = "q";
+        mark.textContent = text.slice(idx, idx + query.length);
+        frag.appendChild(mark);
+        pos = idx + query.length;
+        idx = lower.indexOf(query, pos);
+      }
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      n.parentNode.replaceChild(frag, n);
+    }
+  }
+
+  function setCurrentHit(index) {
+    if (!filterHits.length) return;
+    if (filterHitIndex >= 0 && filterHits[filterHitIndex]) {
+      filterHits[filterHitIndex].el.classList.remove("cur");
+    }
+    filterHitIndex = ((index % filterHits.length) + filterHits.length) % filterHits.length;
+    const unit = filterHits[filterHitIndex];
+    unit.el.classList.add("cur");
+    unit.el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
   }
 
   function applyFilter(q) {
     const query = q.trim().toLowerCase();
-    const rows = $$("table.cheat tbody tr");
+    clearMarks();
+    if (filterHitIndex >= 0 && filterHits[filterHitIndex]) {
+      filterHits[filterHitIndex].el.classList.remove("cur");
+    }
+    filterHits = [];
+    filterHitIndex = -1;
+
     if (!query) {
-      rows.forEach((tr) => tr.classList.remove("hit", "miss"));
+      filterUnits.forEach((u) => {
+        if (u.kind === "row") u.el.classList.remove("hit", "miss");
+        else u.el.classList.remove("filter-miss");
+      });
+      if (article) {
+        $$(".sub-head, .minor-head", article).forEach((h) => h.classList.remove("filter-miss"));
+      }
       $$(".sec").forEach((s) => s.classList.remove("sec-hidden"));
       $$(".toc-sec").forEach((box) => (box.style.display = ""));
+      $$(".toc-h2").forEach((a) => (a.style.display = ""));
       setFilterStatus("", 0);
       queueToc();
       return;
     }
-    let hits = 0;
-    const hitsBySection = new Map();
-    rows.forEach((tr) => {
-      const text = tr.textContent.toLowerCase();
-      const hit = text.includes(query);
-      if (hit) hits++;
-      tr.classList.toggle("hit", hit);
-      tr.classList.toggle("miss", !hit);
-      const sec = tr.closest(".sec");
-      if (sec && hit) hitsBySection.set(sec, true);
+
+    const hitSecs = new Set();
+    const visibleUnits = new Set();
+    filterUnits.forEach((u) => {
+      const hit = u.text.includes(query);
+      if (hit) {
+        filterHits.push(u);
+        hitSecs.add(u.sec);
+        visibleUnits.add(u.el);
+        highlightIn(u.el, query);
+      }
+      if (u.kind === "row") {
+        u.el.classList.toggle("hit", hit);
+        u.el.classList.toggle("miss", !hit);
+      } else {
+        u.el.classList.toggle("filter-miss", !hit);
+      }
     });
-    $$(".sec").forEach((sec) => {
-      sec.classList.toggle("sec-hidden", !hitsBySection.has(sec));
+
+    sectionInfo.forEach((info) => {
+      const headHit = info.headText.includes(query);
+      info.sec.classList.toggle("sec-hidden", !hitSecs.has(info.sec) && !headHit);
+      // 小标题在过滤后若名下没有任何可见条目，则一并隐藏，避免出现空标题。
+      let currentHead = null;
+      let headHasVisible = false;
+      const flush = () => {
+        if (currentHead) currentHead.classList.toggle("filter-miss", !headHasVisible);
+      };
+      for (const child of Array.from(info.sec.children)) {
+        if (child.matches(".sec-head, .sub-head, .minor-head")) {
+          flush();
+          currentHead = child.classList.contains("sec-head") ? null : child;
+          headHasVisible = false;
+        } else if (currentHead && visibleUnits.has(child)) {
+          headHasVisible = true;
+        } else if (currentHead && child.classList.contains("table-wrap")) {
+          if ($$("tbody tr", child).some((tr) => visibleUnits.has(tr))) headHasVisible = true;
+        }
+      }
+      flush();
     });
+
     $$(".toc-sec").forEach((box) => {
       const h1 = box.querySelector(".toc-h1");
       if (!h1) return;
@@ -278,14 +404,32 @@
       );
       box.style.display = target && target.classList.contains("sec-hidden") ? "none" : "";
     });
-    setFilterStatus(query, hits);
+    $$(".toc-h2").forEach((a) => {
+      const target = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
+      const head = target && target.closest(".sub-head");
+      a.style.display = head && head.classList.contains("filter-miss") ? "none" : "";
+    });
+
+    setFilterStatus(query, filterHits.length);
     queueToc();
   }
 
   if (filterInput) {
     filterInput.addEventListener("input", (e) => applyFilter(e.target.value));
     filterInput.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") openFilter(false);
+      if (e.key === "Escape") {
+        openFilter(false);
+      } else if (e.key === "Enter" || e.key === "ArrowDown") {
+        if (filterHits.length) {
+          e.preventDefault();
+          setCurrentHit(filterHitIndex + 1);
+        }
+      } else if (e.key === "ArrowUp") {
+        if (filterHits.length) {
+          e.preventDefault();
+          setCurrentHit(filterHitIndex < 0 ? filterHits.length - 1 : filterHitIndex - 1);
+        }
+      }
     });
   }
   if (filterClear) {
