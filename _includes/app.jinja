@@ -219,6 +219,16 @@
 
   applyTheme(preferredTheme());
 
+  // 用户未手动选择主题时，跟随系统深浅色实时切换。
+  const darkMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  if (darkMedia) {
+    const onSchemeChange = (e) => {
+      if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches ? "dark" : "light");
+    };
+    if (darkMedia.addEventListener) darkMedia.addEventListener("change", onSchemeChange);
+    else if (darkMedia.addListener) darkMedia.addListener(onSchemeChange);
+  }
+
   /* ---------- 过滤 ---------- */
   const searchbar = $("#searchbar");
   const filterInput = $("#filter");
@@ -555,17 +565,27 @@
   const progress = $("#progress");
   const totop = $("#totop");
 
+  let scrollUiQueued = false;
   function onScroll() {
-    const doc = document.documentElement;
-    const max = doc.scrollHeight - doc.clientHeight;
-    const ratio = max > 0 ? doc.scrollTop / max : 0;
-    if (progress) progress.style.width = `${Math.min(100, ratio * 100)}%`;
-    if (totop) totop.classList.toggle("show", doc.scrollTop > 600);
+    if (scrollUiQueued) return;
+    scrollUiQueued = true;
+    requestAnimationFrame(() => {
+      scrollUiQueued = false;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const ratio = max > 0 ? doc.scrollTop / max : 0;
+      if (progress) progress.style.width = `${Math.min(100, ratio * 100)}%`;
+      if (totop) totop.classList.toggle("show", doc.scrollTop > 600);
+    });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  if (totop) totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  if (totop) {
+    totop.addEventListener("click", () =>
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })
+    );
+  }
 
   /* ---------- 目录高亮 ----------
      按滚动位置取「最后一个越过阈值线的标题」，而不是用 IntersectionObserver：

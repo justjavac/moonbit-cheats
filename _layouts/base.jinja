@@ -19,6 +19,7 @@
 <script>(function(){try{var t=localStorage.getItem('cheats.mbt.theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var f=localStorage.getItem('cheats.mbt.font');if(f){document.documentElement.style.setProperty('--zoom',f);}}catch(e){}})();</script>
 </head>
 <body data-copy="{{ data.ui[language].copy }}" data-copy-aria="{{ data.ui[language].copy_aria }}" data-copied="{{ data.ui[language].copied }}" data-copy-fail="{{ data.ui[language].copy_fail }}" data-matches="{{ data.ui[language].search_status }}" data-no-match="{{ data.ui[language].search_none }}" data-inline-hint="{{ data.ui[language].inline_copy }}">
+<a class="skip-link" href="#content">{{ data.ui[language].skip }}</a>
 <div class="progress" id="progress"></div>
 
 <header class="topbar">
@@ -120,7 +121,7 @@
       <button class="btn" id="filter-clear" type="button">{{ data.ui[language].search_clear }}</button>
     </div>
 
-    <article class="book" id="content">
+    <article class="book" id="content" tabindex="-1">
 {{ body }}
     </article>
 
