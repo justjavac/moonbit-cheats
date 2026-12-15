@@ -26,7 +26,7 @@ MoonBit 单页速查表，简体中文 / 繁體中文 / English / 日本語四�
 3. 四种语言 `_chapters/00-hello.md`、`_chapters/zh-tw/00-hello.md`、`_chapters/en/00-hello.md`、`_chapters/ja/00-hello.md` 中“语法以 … 为准”的句子
 4. 四种语言对应的 `D0-misc.md` 工具链表行
 
-Fus 版本必须三处一致：`README.md` 的 `moon install justjavac/fus/fus@<version>`、`.github/workflows/ci.yml` 的安装版本、本机 `fus --version`。Fus 0.2.0 起 `plugins:` 已弃用，本项目使用 `generate: false` 禁用全部内置生成器。
+Fus 版本必须四处一致：`README.md` 的 `moon install justjavac/fus/fus@<version>`、`.github/workflows/ci.yml`、`.github/workflows/deploy.yml` 的安装版本、本机 `fus --version`。Fus 0.2.0 起 `plugins:` 已弃用，本项目使用 `generate: false` 禁用全部内置生成器。
 
 ## 内容维护
 
