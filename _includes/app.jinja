@@ -240,6 +240,7 @@
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
     if (open) {
+      if (tocOpen) openToc(false, false);
       filterInput.value = "";
       syncSearchOffset();
       filterInput.focus();
@@ -499,8 +500,8 @@
 
   /* 让 active 项始终留在侧栏可视区：只滚动侧栏本身，不带动页面。 */
   function revealInToc(link) {
-    // 窄屏下侧栏改为文档流内的横向区域，不做自动滚动，避免出现意外的滚动位置。
-    if (!sidebar || window.innerWidth <= 980) return;
+    // 窄屏下侧栏是抽屉：未展开时不做自动滚动，避免意外改变抽屉的滚动位置。
+    if (!sidebar || (window.innerWidth <= 980 && !sidebar.classList.contains("open"))) return;
     const box = sidebar.getBoundingClientRect();
     const rect = link.getBoundingClientRect();
     const pad = 14;
@@ -576,35 +577,100 @@
     const z = FONT_STEPS[fontIndex];
     document.documentElement.style.setProperty("--zoom", String(z));
     localStorage.setItem(FONT_KEY, String(z));
-    const val = $("#font-reset");
-    if (val) val.textContent = Math.round(z * 100) + "%";
-    const dec = $("#font-dec");
-    const inc = $("#font-inc");
-    if (dec) dec.disabled = fontIndex === 0;
-    if (inc) inc.disabled = fontIndex === FONT_STEPS.length - 1;
+    $$(".font-val").forEach((el) => (el.textContent = Math.round(z * 100) + "%"));
+    $$('[data-font="dec"]').forEach((el) => (el.disabled = fontIndex === 0));
+    $$('[data-font="inc"]').forEach((el) => (el.disabled = fontIndex === FONT_STEPS.length - 1));
     queueToc();
   }
 
-  const fontDec = $("#font-dec");
-  const fontInc = $("#font-inc");
-  const fontReset = $("#font-reset");
-  if (fontDec) fontDec.addEventListener("click", () => {
-    if (fontIndex > 0) {
+  /* 顶栏与“更多设置”面板里的字号按钮共用一套 data-font 事件。 */
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest ? e.target.closest("[data-font]") : null;
+    if (!btn) return;
+    const act = btn.dataset.font;
+    if (act === "dec" && fontIndex > 0) {
       fontIndex -= 1;
       applyFont();
-    }
-  });
-  if (fontInc) fontInc.addEventListener("click", () => {
-    if (fontIndex < FONT_STEPS.length - 1) {
+    } else if (act === "inc" && fontIndex < FONT_STEPS.length - 1) {
       fontIndex += 1;
+      applyFont();
+    } else if (act === "reset") {
+      fontIndex = 1;
       applyFont();
     }
   });
-  if (fontReset) fontReset.addEventListener("click", () => {
-    fontIndex = 1;
-    applyFont();
-  });
   applyFont();
+
+  /* ---------- 移动端目录抽屉 ---------- */
+  const sidebarEl = $(".sidebar");
+  const tocToggle = $("#toc-toggle");
+  const tocClose = $("#toc-close");
+  const tocBackdrop = $("#toc-backdrop");
+  let tocOpen = false;
+
+  function openToc(open, restoreFocus) {
+    if (!sidebarEl || !tocToggle) return;
+    tocOpen = open;
+    sidebarEl.classList.toggle("open", open);
+    document.body.classList.toggle("toc-open", open);
+    if (tocBackdrop) tocBackdrop.hidden = !open;
+    tocToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      if (filterOpen) openFilter(false);
+      if (moreOpen) openMore(false);
+      const active = $(".toc-h1.active, .toc-h2.active", sidebarEl) || $(".toc-h1", sidebarEl);
+      if (active) active.focus({ preventScroll: true });
+    } else if (restoreFocus) {
+      tocToggle.focus();
+    }
+  }
+  if (tocToggle) tocToggle.addEventListener("click", () => openToc(!tocOpen));
+  if (tocClose) tocClose.addEventListener("click", () => openToc(false, true));
+  if (tocBackdrop) tocBackdrop.addEventListener("click", () => openToc(false, true));
+  if (sidebarEl) {
+    sidebarEl.addEventListener("click", (e) => {
+      const link = e.target.closest("a");
+      if (!tocOpen || !link) return;
+      const href = link.getAttribute("href") || "";
+      openToc(false, false);
+      // 抽屉收起后把焦点交给目标标题，避免焦点留在隐藏的抽屉里。
+      if (href.charAt(0) === "#") {
+        const target = document.getElementById(decodeURIComponent(href.slice(1)));
+        if (target) {
+          target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+        }
+      }
+    });
+  }
+
+  /* ---------- 更多设置面板 ---------- */
+  const moreToggle = $("#more-toggle");
+  const morePanel = $("#more-panel");
+  let moreOpen = false;
+
+  function openMore(open, restoreFocus) {
+    moreOpen = open;
+    if (!morePanel || !moreToggle) return;
+    morePanel.hidden = !open;
+    moreToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open && restoreFocus) moreToggle.focus();
+  }
+  if (moreToggle) moreToggle.addEventListener("click", () => openMore(!moreOpen));
+  document.addEventListener("click", (e) => {
+    if (moreOpen && !e.target.closest(".more")) openMore(false);
+  });
+  const printBtnM = $("#print-btn-m");
+  if (printBtnM) {
+    printBtnM.addEventListener("click", () => {
+      openMore(false);
+      window.print();
+    });
+  }
+  window.addEventListener("resize", () => {
+    if (tocOpen && window.innerWidth > 980) openToc(false, false);
+    if (moreOpen && window.innerWidth > 860) openMore(false);
+  });
 
   /* ---------- 语言切换 ---------- */
   const langSelect = $("#lang-select");
@@ -624,13 +690,15 @@
     if (e.key === "/") {
       e.preventDefault();
       openFilter(true);
+    } else if (e.key === "Escape") {
+      if (filterOpen) openFilter(false);
+      else if (moreOpen) openMore(false, true);
+      else if (tocOpen) openToc(false, true);
     } else if (e.key.toLowerCase() === "d") {
       toggleTheme();
     } else if (e.key.toLowerCase() === "p") {
       e.preventDefault();
       window.print();
-    } else if (e.key === "Escape" && filterOpen) {
-      openFilter(false);
     }
   });
 

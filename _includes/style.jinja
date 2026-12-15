@@ -134,6 +134,47 @@ a:hover { text-decoration: underline; }
 }
 
 .topnav { display: flex; align-items: center; gap: 6px; flex: none; }
+.icon-btn.toc-toggle { display: none; }
+
+/* 窄屏“更多设置”面板：字号、打印与源码入口 */
+.more { display: none; position: relative; }
+.more-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 212px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
+  z-index: 35;
+}
+.more-panel[hidden] { display: none; }
+.more-panel .fontctl { display: flex; width: 100%; height: 32px; }
+.more-panel .font-btn { flex: 1; height: 32px; font-size: 12px; }
+.more-panel .font-val { flex: 1.4; }
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.more-item:hover { background: var(--bg-sub); color: var(--ink); text-decoration: none; }
+.more-item svg { flex: none; }
+.more-narrow { display: none; }
+.toc-backdrop { display: none; }
 
 /* 站点工具与外部链接之间的分隔线 */
 .topnav-sep {
@@ -368,6 +409,9 @@ a:hover { text-decoration: underline; }
 /* ---------- 目录 ---------- */
 .toc { padding: 14px 0 32px; }
 .toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 0 16px 10px;
   font-size: 10px;
   font-weight: 650;
@@ -375,6 +419,21 @@ a:hover { text-decoration: underline; }
   color: var(--ink-3);
   text-transform: uppercase;
 }
+.toc-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.toc-close:hover { background: var(--bg-sub); color: var(--ink); }
 .toc-head span { font-weight: 400; }
 .toc-sec { margin-bottom: 1px; }
 .toc-h1, .toc-h2 {
@@ -695,33 +754,77 @@ sup { font-size: .75em; color: var(--ink-2); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 980px) {
+  .icon-btn.toc-toggle { display: inline-flex; }
   .sidebar {
-    position: static;
-    width: auto;
-    max-height: 210px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+    position: fixed;
+    top: calc(52px + var(--search-h, 0px));
+    bottom: 0;
+    left: 0;
+    width: min(300px, 84vw);
+    max-height: none;
+    z-index: 28;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+    background: var(--bg);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition: transform .2s ease, visibility 0s linear .2s, top .15s ease;
   }
+  .sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform .2s ease, visibility 0s, top .15s ease;
+  }
+  .toc-close { display: inline-flex; }
+  .toc-backdrop {
+    display: block;
+    position: fixed;
+    inset: calc(52px + var(--search-h, 0px)) 0 0 0;
+    z-index: 27;
+    background: rgba(0, 0, 0, .38);
+  }
+  .toc-backdrop[hidden] { display: none; }
+  body.toc-open { overflow: hidden; }
   .layout { display: block; }
   .main { margin-left: 0; padding: 22px 20px 60px; }
-  .toc { padding-bottom: 12px; }
+  .toc { padding-bottom: 32px; }
 }
 
 @media (max-width: 860px) {
-  .fontctl { display: none; }
+  .topnav > .fontctl { display: none; }
+  .more { display: block; }
 }
 
 @media (max-width: 600px) {
-  .topbar { padding: 0 12px; gap: 10px; }
+  .topbar { padding: 0 10px; gap: 8px; }
   .lang-globe { display: none; }
   .lang-picker select { padding: 0 20px 0 9px; }
-  .topnav { gap: 4px; }
+  .topnav { gap: 3px; }
   .topnav-sep { display: none; }
-  .brand-name { max-width: 32vw; font-size: 14px; }
+  .hide-sm { display: none !important; }
+  .more-item.more-narrow { display: flex; }
+  .brand-name { max-width: 26vw; font-size: 14px; }
   .main { padding: 18px 14px 48px; }
   .page-title { font-size: 22px; }
   table.cheat { font-size: 14px; }
   table.cheat td.col-expr, table.cheat th.col-expr { width: 44%; }
+}
+
+@media (max-width: 420px) {
+  .brand-name { display: none; }
+}
+
+/* 触屏设备放大可点区域 */
+@media (pointer: coarse) {
+  .icon-btn { width: 36px; height: 36px; }
+  .lang-picker { height: 36px; }
+  .topnav > .fontctl { height: 36px; }
+  .toc-h1 { padding-top: 9px; padding-bottom: 9px; }
+  .toc-h2 { padding-top: 7px; padding-bottom: 7px; }
+  .copy { padding: 4px 10px; }
+  .totop { width: 40px; height: 40px; }
+  .more-item { padding: 10px 8px; }
 }
 
 /* ---------- 打印 ---------- */
