@@ -18,8 +18,12 @@ Every key example is compiled with `moonc 1.0.0-rc2` in `examples/`.
 
 ## Features
 
-- One page, high information density, print / PDF friendly
-- Light and dark themes, five font sizes, keyboard shortcuts (`/`, `D`, `P`)
+- One page, high information density, print / PDF friendly (compact table of contents included)
+- Light and dark themes (follows system until toggled), five font sizes scaling the whole page, keyboard shortcuts (`/`, `D`, `P`)
+- Filter across table entries, paragraphs, lists and code blocks, with match highlighting, hit count and `Enter` / `↑` / `↓` navigation
+- Click any inline code in a table cell to copy it; wide tables show scroll shadows
+- Mobile table-of-contents drawer and a "more settings" panel for font size, print and source
+- Accessibility: skip link, visible focus rings, reduced-motion support, touch-friendly targets
 - Four languages with identical anchors
 - No tracking, no external assets — CSS, JS and the logo are inlined
 

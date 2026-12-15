@@ -5,6 +5,9 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const T = (key, fallback) => (document.body && document.body.dataset[key]) || fallback;
+  const reduceMotion = !!(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   /* ---------- 行内代码着色 ---------- */
   // 构建期把行内代码交给 cmark，它会把单元格里的嵌套标签重新转义，
@@ -119,6 +122,10 @@
       const table = region.querySelector("table");
       if (!table) return;
       region.classList.add("table-wrap");
+      const shell = document.createElement("div");
+      shell.className = "table-shell";
+      region.parentNode.insertBefore(shell, region);
+      shell.appendChild(region);
       table.classList.add("cheat");
       const firstRow = table.querySelector("tr");
       const headerRow = firstRow && firstRow.querySelector("th") ? firstRow : null;
@@ -165,6 +172,29 @@
     highlightInlineCode(article);
   }
 
+  /* 表格横向滚动提示：外层 .table-shell 的左右渐隐随滚动位置显隐。 */
+  const tableWraps = $$(".table-wrap");
+  let shadowsQueued = false;
+  function updateTableShadows() {
+    shadowsQueued = false;
+    tableWraps.forEach((wrap) => {
+      const shell = wrap.parentElement;
+      if (!shell || !shell.classList.contains("table-shell")) return;
+      const max = wrap.scrollWidth - wrap.clientWidth;
+      shell.classList.toggle("can-left", wrap.scrollLeft > 1);
+      shell.classList.toggle("can-right", max > 1 && wrap.scrollLeft < max - 1);
+    });
+  }
+  function queueTableShadows() {
+    if (shadowsQueued) return;
+    shadowsQueued = true;
+    requestAnimationFrame(updateTableShadows);
+  }
+  tableWraps.forEach((wrap) => wrap.addEventListener("scroll", queueTableShadows, { passive: true }));
+  window.addEventListener("resize", queueTableShadows);
+  window.addEventListener("load", queueTableShadows);
+  queueTableShadows();
+
   /* ---------- 主题 ---------- */
   const THEME_KEY = "cheats.mbt.theme";
 
@@ -189,49 +219,234 @@
 
   applyTheme(preferredTheme());
 
+  // 用户未手动选择主题时，跟随系统深浅色实时切换。
+  const darkMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  if (darkMedia) {
+    const onSchemeChange = (e) => {
+      if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches ? "dark" : "light");
+    };
+    if (darkMedia.addEventListener) darkMedia.addEventListener("change", onSchemeChange);
+    else if (darkMedia.addListener) darkMedia.addListener(onSchemeChange);
+  }
+
   /* ---------- 过滤 ---------- */
   const searchbar = $("#searchbar");
   const filterInput = $("#filter");
+  const filterCount = $("#filter-count");
+  const filterStatus = $("#filter-status");
+  const filterEmpty = $("#filter-empty");
+  const filterClear = $("#filter-clear");
   let filterOpen = false;
+  let filterHits = [];
+  let filterHitIndex = -1;
+
+  /* 把正文拆成可过滤单元：表格行、段落/列表/引用/代码块；小写文本只计算一次。 */
+  const filterUnits = [];
+  const sectionInfo = [];
+  if (article) {
+    $$(".sec", article).forEach((sec) => {
+      let headText = "";
+      for (const child of Array.from(sec.children)) {
+        if (child.matches(".sec-head, .sub-head, .minor-head")) {
+          headText += " " + child.textContent.toLowerCase();
+        } else if (child.matches("p, ul, ol, blockquote, .code-block")) {
+          filterUnits.push({ el: child, sec, kind: "block", text: child.textContent.toLowerCase() });
+        } else if (child.matches(".table-shell, .table-wrap")) {
+          $$("tbody tr", child).forEach((tr) => {
+            filterUnits.push({ el: tr, sec, kind: "row", text: tr.textContent.toLowerCase() });
+          });
+        }
+      }
+      sectionInfo.push({ sec, headText });
+    });
+  }
+
+  /* 搜索栏是固定浮层：展开时用 --search-h 把正文与侧栏一起向下推，避免遮挡。 */
+  function syncSearchOffset() {
+    const h = filterOpen && searchbar ? searchbar.offsetHeight : 0;
+    document.documentElement.style.setProperty("--search-h", h + "px");
+  }
 
   function openFilter(open) {
     filterOpen = open;
     if (!searchbar) return;
     searchbar.hidden = !open;
     const btn = $("#filter-toggle");
-    if (btn) btn.setAttribute("aria-pressed", open ? "true" : "false");
+    if (btn) {
+      btn.setAttribute("aria-pressed", open ? "true" : "false");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
     if (open) {
+      if (tocOpen) openToc(false, false);
+      if (moreOpen) openMore(false);
       filterInput.value = "";
+      syncSearchOffset();
       filterInput.focus();
       filterInput.select();
     } else {
       filterInput.value = "";
       applyFilter("");
+      syncSearchOffset();
     }
+  }
+
+  function setFilterStatus(query, hits) {
+    if (!query) {
+      if (filterCount) {
+        filterCount.hidden = true;
+        filterCount.textContent = "";
+      }
+      if (filterStatus) filterStatus.textContent = "";
+      if (filterEmpty) filterEmpty.hidden = true;
+      return;
+    }
+    const countText = T("matches", "{n} matches").replace("{n}", String(hits));
+    const statusText = hits > 0 ? countText : T("noMatch", "No matches");
+    if (filterCount) {
+      filterCount.hidden = false;
+      filterCount.textContent = countText;
+    }
+    if (filterStatus) filterStatus.textContent = statusText;
+    if (filterEmpty) filterEmpty.hidden = hits > 0;
+  }
+
+  /* 高亮用 <mark class="q"> 包裹命中文本，清理时还原为纯文本节点。 */
+  function clearMarks() {
+    if (!article) return;
+    const parents = new Set();
+    $$("mark.q", article).forEach((m) => {
+      const parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parents.add(parent);
+    });
+    parents.forEach((p) => p.normalize());
+  }
+
+  function highlightIn(el, query) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.length) return NodeFilter.FILTER_REJECT;
+        if (node.parentNode && node.parentNode.closest && node.parentNode.closest("mark.q")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const nodes = [];
+    let node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    for (const n of nodes) {
+      const text = n.nodeValue;
+      const lower = text.toLowerCase();
+      // 极少数语言大小写转换会改变长度，跳过以免切片错位。
+      if (lower.length !== text.length) continue;
+      let idx = lower.indexOf(query);
+      if (idx < 0) continue;
+      const frag = document.createDocumentFragment();
+      let pos = 0;
+      while (idx >= 0) {
+        if (idx > pos) frag.appendChild(document.createTextNode(text.slice(pos, idx)));
+        const mark = document.createElement("mark");
+        mark.className = "q";
+        mark.textContent = text.slice(idx, idx + query.length);
+        frag.appendChild(mark);
+        pos = idx + query.length;
+        idx = lower.indexOf(query, pos);
+      }
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      n.parentNode.replaceChild(frag, n);
+    }
+  }
+
+  function setCurrentHit(index) {
+    if (!filterHits.length) return;
+    if (filterHitIndex >= 0 && filterHits[filterHitIndex]) {
+      filterHits[filterHitIndex].el.classList.remove("cur");
+    }
+    filterHitIndex = ((index % filterHits.length) + filterHits.length) % filterHits.length;
+    const unit = filterHits[filterHitIndex];
+    unit.el.classList.add("cur");
+    unit.el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
   }
 
   function applyFilter(q) {
     const query = q.trim().toLowerCase();
-    const rows = $$("table.cheat tbody tr");
+    clearMarks();
+    if (filterHitIndex >= 0 && filterHits[filterHitIndex]) {
+      filterHits[filterHitIndex].el.classList.remove("cur");
+    }
+    filterHits = [];
+    filterHitIndex = -1;
+
     if (!query) {
-      rows.forEach((tr) => tr.classList.remove("hit", "miss"));
+      filterUnits.forEach((u) => {
+        if (u.kind === "row") u.el.classList.remove("hit", "miss");
+        else u.el.classList.remove("filter-miss");
+      });
+      if (article) {
+        $$(".sub-head, .minor-head, .table-shell, .table-wrap", article).forEach((h) =>
+          h.classList.remove("filter-miss")
+        );
+      }
       $$(".sec").forEach((s) => s.classList.remove("sec-hidden"));
       $$(".toc-sec").forEach((box) => (box.style.display = ""));
+      $$(".toc-h2").forEach((a) => (a.style.display = ""));
+      setFilterStatus("", 0);
       queueToc();
+      queueTableShadows();
       return;
     }
-    const hitsBySection = new Map();
-    rows.forEach((tr) => {
-      const text = tr.textContent.toLowerCase();
-      const hit = text.includes(query);
-      tr.classList.toggle("hit", hit);
-      tr.classList.toggle("miss", !hit);
-      const sec = tr.closest(".sec");
-      if (sec && hit) hitsBySection.set(sec, true);
+
+    const hitSecs = new Set();
+    const visibleUnits = new Set();
+    filterUnits.forEach((u) => {
+      const hit = u.text.includes(query);
+      if (hit) {
+        filterHits.push(u);
+        hitSecs.add(u.sec);
+        visibleUnits.add(u.el);
+        highlightIn(u.el, query);
+      }
+      if (u.kind === "row") {
+        u.el.classList.toggle("hit", hit);
+        u.el.classList.toggle("miss", !hit);
+      } else {
+        u.el.classList.toggle("filter-miss", !hit);
+      }
     });
-    $$(".sec").forEach((sec) => {
-      sec.classList.toggle("sec-hidden", !hitsBySection.has(sec));
+
+    sectionInfo.forEach((info) => {
+      const headHit = info.headText.includes(query);
+      info.sec.classList.toggle("sec-hidden", !hitSecs.has(info.sec) && !headHit);
+      // 小标题在过滤后若名下没有任何可见条目，则一并隐藏，避免出现空标题。
+      let currentHead = null;
+      let headHasVisible = false;
+      const flush = () => {
+        if (currentHead) currentHead.classList.toggle("filter-miss", !headHasVisible);
+      };
+      for (const child of Array.from(info.sec.children)) {
+        if (child.matches(".sec-head, .sub-head, .minor-head")) {
+          flush();
+          currentHead = child.classList.contains("sec-head") ? null : child;
+          headHasVisible = false;
+        } else if (currentHead && visibleUnits.has(child)) {
+          headHasVisible = true;
+        } else if (currentHead && child.matches(".table-shell, .table-wrap")) {
+          if ($$("tbody tr", child).some((tr) => visibleUnits.has(tr))) headHasVisible = true;
+        }
+      }
+      flush();
     });
+
+    // 没有任何命中行的表格整体隐藏，避免只剩表头。
+    if (article) {
+      $$(".table-shell, .table-wrap", article).forEach((shell) => {
+        const rows = $$("tbody tr", shell);
+        if (!rows.length) return;
+        shell.classList.toggle("filter-miss", !rows.some((tr) => visibleUnits.has(tr)));
+      });
+    }
+
     $$(".toc-sec").forEach((box) => {
       const h1 = box.querySelector(".toc-h1");
       if (!h1) return;
@@ -240,17 +455,85 @@
       );
       box.style.display = target && target.classList.contains("sec-hidden") ? "none" : "";
     });
+    $$(".toc-h2").forEach((a) => {
+      const target = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
+      const head = target && target.closest(".sub-head");
+      a.style.display = head && head.classList.contains("filter-miss") ? "none" : "";
+    });
+
+    setFilterStatus(query, filterHits.length);
     queueToc();
+    queueTableShadows();
   }
 
   if (filterInput) {
     filterInput.addEventListener("input", (e) => applyFilter(e.target.value));
     filterInput.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") openFilter(false);
+      if (e.key === "Escape") {
+        openFilter(false);
+      } else if (e.key === "Enter" || e.key === "ArrowDown") {
+        if (filterHits.length) {
+          e.preventDefault();
+          setCurrentHit(filterHitIndex + 1);
+        }
+      } else if (e.key === "ArrowUp") {
+        if (filterHits.length) {
+          e.preventDefault();
+          setCurrentHit(filterHitIndex < 0 ? filterHits.length - 1 : filterHitIndex - 1);
+        }
+      }
+    });
+  }
+  if (filterClear) {
+    filterClear.addEventListener("click", () => {
+      if (!filterInput) return;
+      filterInput.value = "";
+      applyFilter("");
+      filterInput.focus();
     });
   }
   const filterBtn = $("#filter-toggle");
   if (filterBtn) filterBtn.addEventListener("click", () => openFilter(!filterOpen));
+  window.addEventListener("resize", () => {
+    if (filterOpen) syncSearchOffset();
+  });
+
+  /* ---------- 复制与提示 ---------- */
+  const toastEl = $("#toast");
+  let toastTimer = 0;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1400);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        // 权限或非安全上下文失败时走 execCommand 降级
+      }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
 
   /* ---------- 复制代码 ---------- */
   $$(".code-block").forEach((block) => {
@@ -258,36 +541,63 @@
     const code = $("pre code", block);
     if (!btn || !code) return;
     btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(code.innerText);
-        btn.textContent = T("copied", "Copied");
-        btn.classList.add("done");
-        setTimeout(() => {
-          btn.textContent = T("copy", "Copy");
-          btn.classList.remove("done");
-        }, 1400);
-      } catch {
-        btn.textContent = T("copyFail", "Copy failed");
-        setTimeout(() => (btn.textContent = T("copy", "Copy")), 1400);
-      }
+      const ok = await copyText(code.innerText);
+      btn.textContent = T(ok ? "copied" : "copyFail", ok ? "Copied" : "Copy failed");
+      btn.classList.toggle("done", ok);
+      setTimeout(() => {
+        btn.textContent = T("copy", "Copy");
+        btn.classList.remove("done");
+      }, 1400);
     });
   });
+
+  /* ---------- 行内代码点击复制 ---------- */
+  if (article) {
+    const inlineHint = T("inlineHint", "Click to copy");
+    $$("table.cheat td code", article).forEach((code) => {
+      code.classList.add("copyable");
+      code.title = inlineHint;
+    });
+    article.addEventListener("click", async (e) => {
+      const code = e.target.closest ? e.target.closest("td code.copyable") : null;
+      if (!code || e.target.closest("a")) return;
+      // 用户正在划选文本时不触发复制，避免干扰选择。
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel) return;
+      const ok = await copyText(code.textContent);
+      showToast(T(ok ? "copied" : "copyFail", ok ? "Copied" : "Copy failed"));
+      if (ok) {
+        code.classList.add("copied");
+        setTimeout(() => code.classList.remove("copied"), 900);
+      }
+    });
+  }
 
   /* ---------- 阅读进度 ---------- */
   const progress = $("#progress");
   const totop = $("#totop");
 
+  let scrollUiQueued = false;
   function onScroll() {
-    const doc = document.documentElement;
-    const max = doc.scrollHeight - doc.clientHeight;
-    const ratio = max > 0 ? doc.scrollTop / max : 0;
-    if (progress) progress.style.width = `${Math.min(100, ratio * 100)}%`;
-    if (totop) totop.classList.toggle("show", doc.scrollTop > 600);
+    if (scrollUiQueued) return;
+    scrollUiQueued = true;
+    requestAnimationFrame(() => {
+      scrollUiQueued = false;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const ratio = max > 0 ? doc.scrollTop / max : 0;
+      if (progress) progress.style.width = `${Math.min(100, ratio * 100)}%`;
+      if (totop) totop.classList.toggle("show", doc.scrollTop > 600);
+    });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  if (totop) totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  if (totop) {
+    totop.addEventListener("click", () =>
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })
+    );
+  }
 
   /* ---------- 目录高亮 ----------
      按滚动位置取「最后一个越过阈值线的标题」，而不是用 IntersectionObserver：
@@ -305,8 +615,8 @@
 
   /* 让 active 项始终留在侧栏可视区：只滚动侧栏本身，不带动页面。 */
   function revealInToc(link) {
-    // 窄屏下侧栏改为文档流内的横向区域，不做自动滚动，避免出现意外的滚动位置。
-    if (!sidebar || window.innerWidth <= 980) return;
+    // 窄屏下侧栏是抽屉：未展开时不做自动滚动，避免意外改变抽屉的滚动位置。
+    if (!sidebar || (window.innerWidth <= 980 && !sidebar.classList.contains("open"))) return;
     const box = sidebar.getBoundingClientRect();
     const rect = link.getBoundingClientRect();
     const pad = 14;
@@ -382,35 +692,101 @@
     const z = FONT_STEPS[fontIndex];
     document.documentElement.style.setProperty("--zoom", String(z));
     localStorage.setItem(FONT_KEY, String(z));
-    const val = $("#font-reset");
-    if (val) val.textContent = Math.round(z * 100) + "%";
-    const dec = $("#font-dec");
-    const inc = $("#font-inc");
-    if (dec) dec.disabled = fontIndex === 0;
-    if (inc) inc.disabled = fontIndex === FONT_STEPS.length - 1;
+    $$(".font-val").forEach((el) => (el.textContent = Math.round(z * 100) + "%"));
+    $$('[data-font="dec"]').forEach((el) => (el.disabled = fontIndex === 0));
+    $$('[data-font="inc"]').forEach((el) => (el.disabled = fontIndex === FONT_STEPS.length - 1));
     queueToc();
+    queueTableShadows();
   }
 
-  const fontDec = $("#font-dec");
-  const fontInc = $("#font-inc");
-  const fontReset = $("#font-reset");
-  if (fontDec) fontDec.addEventListener("click", () => {
-    if (fontIndex > 0) {
+  /* 顶栏与“更多设置”面板里的字号按钮共用一套 data-font 事件。 */
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest ? e.target.closest("[data-font]") : null;
+    if (!btn) return;
+    const act = btn.dataset.font;
+    if (act === "dec" && fontIndex > 0) {
       fontIndex -= 1;
       applyFont();
-    }
-  });
-  if (fontInc) fontInc.addEventListener("click", () => {
-    if (fontIndex < FONT_STEPS.length - 1) {
+    } else if (act === "inc" && fontIndex < FONT_STEPS.length - 1) {
       fontIndex += 1;
+      applyFont();
+    } else if (act === "reset") {
+      fontIndex = 1;
       applyFont();
     }
   });
-  if (fontReset) fontReset.addEventListener("click", () => {
-    fontIndex = 1;
-    applyFont();
-  });
   applyFont();
+
+  /* ---------- 移动端目录抽屉 ---------- */
+  const sidebarEl = $(".sidebar");
+  const tocToggle = $("#toc-toggle");
+  const tocClose = $("#toc-close");
+  const tocBackdrop = $("#toc-backdrop");
+  let tocOpen = false;
+
+  function openToc(open, restoreFocus) {
+    if (!sidebarEl || !tocToggle) return;
+    tocOpen = open;
+    sidebarEl.classList.toggle("open", open);
+    document.body.classList.toggle("toc-open", open);
+    if (tocBackdrop) tocBackdrop.hidden = !open;
+    tocToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      if (filterOpen) openFilter(false);
+      if (moreOpen) openMore(false);
+      const active = $(".toc-h1.active, .toc-h2.active", sidebarEl) || $(".toc-h1", sidebarEl);
+      if (active) active.focus({ preventScroll: true });
+    } else if (restoreFocus) {
+      tocToggle.focus();
+    }
+  }
+  if (tocToggle) tocToggle.addEventListener("click", () => openToc(!tocOpen));
+  if (tocClose) tocClose.addEventListener("click", () => openToc(false, true));
+  if (tocBackdrop) tocBackdrop.addEventListener("click", () => openToc(false, true));
+  if (sidebarEl) {
+    sidebarEl.addEventListener("click", (e) => {
+      const link = e.target.closest("a");
+      if (!tocOpen || !link) return;
+      const href = link.getAttribute("href") || "";
+      openToc(false, false);
+      // 抽屉收起后把焦点交给目标标题，避免焦点留在隐藏的抽屉里。
+      if (href.charAt(0) === "#") {
+        const target = document.getElementById(decodeURIComponent(href.slice(1)));
+        if (target) {
+          target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+        }
+      }
+    });
+  }
+
+  /* ---------- 更多设置面板 ---------- */
+  const moreToggle = $("#more-toggle");
+  const morePanel = $("#more-panel");
+  let moreOpen = false;
+
+  function openMore(open, restoreFocus) {
+    moreOpen = open;
+    if (!morePanel || !moreToggle) return;
+    morePanel.hidden = !open;
+    moreToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open && restoreFocus) moreToggle.focus();
+  }
+  if (moreToggle) moreToggle.addEventListener("click", () => openMore(!moreOpen));
+  document.addEventListener("click", (e) => {
+    if (moreOpen && !e.target.closest(".more")) openMore(false);
+  });
+  const printBtnM = $("#print-btn-m");
+  if (printBtnM) {
+    printBtnM.addEventListener("click", () => {
+      openMore(false);
+      window.print();
+    });
+  }
+  window.addEventListener("resize", () => {
+    if (tocOpen && window.innerWidth > 980) openToc(false, false);
+    if (moreOpen && window.innerWidth > 860) openMore(false);
+  });
 
   /* ---------- 语言切换 ---------- */
   const langSelect = $("#lang-select");
@@ -422,19 +798,23 @@
 
   /* ---------- 快捷键 ---------- */
   document.addEventListener("keydown", (e) => {
+    // 带修饰键的组合（Ctrl+D 书签、Ctrl+P 打印、Ctrl+/ 等）交给浏览器处理。
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target.tagName || "").toLowerCase();
     const typing = tag === "input" || tag === "textarea" || e.target.isContentEditable;
     if (typing) return;
     if (e.key === "/") {
       e.preventDefault();
       openFilter(true);
+    } else if (e.key === "Escape") {
+      if (filterOpen) openFilter(false);
+      else if (moreOpen) openMore(false, true);
+      else if (tocOpen) openToc(false, true);
     } else if (e.key.toLowerCase() === "d") {
       toggleTheme();
     } else if (e.key.toLowerCase() === "p") {
       e.preventDefault();
       window.print();
-    } else if (e.key === "Escape" && filterOpen) {
-      openFilter(false);
     }
   });
 
@@ -443,4 +823,11 @@
 
   const printBtn = $("#print-btn");
   if (printBtn) printBtn.addEventListener("click", () => window.print());
+
+  // 打印前恢复完整页面：清空过滤、收起浮层，保证纸质稿内容完整。
+  window.addEventListener("beforeprint", () => {
+    if (filterOpen) openFilter(false);
+    if (tocOpen) openToc(false, false);
+    if (moreOpen) openMore(false);
+  });
 })();
