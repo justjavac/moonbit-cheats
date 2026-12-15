@@ -251,7 +251,7 @@
           headText += " " + child.textContent.toLowerCase();
         } else if (child.matches("p, ul, ol, blockquote, .code-block")) {
           filterUnits.push({ el: child, sec, kind: "block", text: child.textContent.toLowerCase() });
-        } else if (child.classList.contains("table-wrap")) {
+        } else if (child.matches(".table-shell, .table-wrap")) {
           $$("tbody tr", child).forEach((tr) => {
             filterUnits.push({ el: tr, sec, kind: "row", text: tr.textContent.toLowerCase() });
           });
@@ -383,7 +383,9 @@
         else u.el.classList.remove("filter-miss");
       });
       if (article) {
-        $$(".sub-head, .minor-head", article).forEach((h) => h.classList.remove("filter-miss"));
+        $$(".sub-head, .minor-head, .table-shell, .table-wrap", article).forEach((h) =>
+          h.classList.remove("filter-miss")
+        );
       }
       $$(".sec").forEach((s) => s.classList.remove("sec-hidden"));
       $$(".toc-sec").forEach((box) => (box.style.display = ""));
@@ -428,12 +430,21 @@
           headHasVisible = false;
         } else if (currentHead && visibleUnits.has(child)) {
           headHasVisible = true;
-        } else if (currentHead && child.classList.contains("table-wrap")) {
+        } else if (currentHead && child.matches(".table-shell, .table-wrap")) {
           if ($$("tbody tr", child).some((tr) => visibleUnits.has(tr))) headHasVisible = true;
         }
       }
       flush();
     });
+
+    // 没有任何命中行的表格整体隐藏，避免只剩表头。
+    if (article) {
+      $$(".table-shell, .table-wrap", article).forEach((shell) => {
+        const rows = $$("tbody tr", shell);
+        if (!rows.length) return;
+        shell.classList.toggle("filter-miss", !rows.some((tr) => visibleUnits.has(tr)));
+      });
+    }
 
     $$(".toc-sec").forEach((box) => {
       const h1 = box.querySelector(".toc-h1");
