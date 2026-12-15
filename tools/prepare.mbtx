@@ -390,6 +390,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
   let p : Array[(String, String)] = []
   if code == "en" {
     p.push(("html_lang", "en"))
+    p.push(("site_url", "https://moonbit-cheats.justjavac.com"))
+    p.push(("path", "/en/"))
+    p.push(("og_locale", "en_US"))
     p.push(("title", "MoonBit Language Cheat Sheet"))
     p.push(("tab_title", "cheats.mbt — MoonBit Language Cheat Sheet"))
     p.push(("toc_head", "Contents"))
@@ -428,6 +431,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
     p.push(("built_suffix", ""))
   } else if code == "zh-tw" {
     p.push(("html_lang", "zh-TW"))
+    p.push(("site_url", "https://moonbit-cheats.justjavac.com"))
+    p.push(("path", "/zh-tw/"))
+    p.push(("og_locale", "zh_TW"))
     p.push(("title", "MoonBit 語言速查表"))
     p.push(("tab_title", "cheats.mbt — MoonBit 語言速查表"))
     p.push(("toc_head", "目錄"))
@@ -466,6 +472,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
     p.push(("built_suffix", " 建置"))
   } else if code == "ja" {
     p.push(("html_lang", "ja"))
+    p.push(("site_url", "https://moonbit-cheats.justjavac.com"))
+    p.push(("path", "/ja/"))
+    p.push(("og_locale", "ja_JP"))
     p.push(("title", "MoonBit 言語チートシート"))
     p.push(("tab_title", "cheats.mbt — MoonBit 言語チートシート"))
     p.push(("toc_head", "目次"))
@@ -504,6 +513,9 @@ fn ui_pairs(code : String) -> Array[(String, String)] {
     p.push(("built_suffix", " で生成"))
   } else {
     p.push(("html_lang", "zh-CN"))
+    p.push(("site_url", "https://moonbit-cheats.justjavac.com"))
+    p.push(("path", "/"))
+    p.push(("og_locale", "zh_CN"))
     p.push(("title", "MoonBit 语言速查表"))
     p.push(("tab_title", "cheats.mbt — MoonBit 语言速查表"))
     p.push(("toc_head", "目录"))
