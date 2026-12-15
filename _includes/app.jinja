@@ -122,6 +122,10 @@
       const table = region.querySelector("table");
       if (!table) return;
       region.classList.add("table-wrap");
+      const shell = document.createElement("div");
+      shell.className = "table-shell";
+      region.parentNode.insertBefore(shell, region);
+      shell.appendChild(region);
       table.classList.add("cheat");
       const firstRow = table.querySelector("tr");
       const headerRow = firstRow && firstRow.querySelector("th") ? firstRow : null;
@@ -167,6 +171,29 @@
 
     highlightInlineCode(article);
   }
+
+  /* 表格横向滚动提示：外层 .table-shell 的左右渐隐随滚动位置显隐。 */
+  const tableWraps = $$(".table-wrap");
+  let shadowsQueued = false;
+  function updateTableShadows() {
+    shadowsQueued = false;
+    tableWraps.forEach((wrap) => {
+      const shell = wrap.parentElement;
+      if (!shell || !shell.classList.contains("table-shell")) return;
+      const max = wrap.scrollWidth - wrap.clientWidth;
+      shell.classList.toggle("can-left", wrap.scrollLeft > 1);
+      shell.classList.toggle("can-right", max > 1 && wrap.scrollLeft < max - 1);
+    });
+  }
+  function queueTableShadows() {
+    if (shadowsQueued) return;
+    shadowsQueued = true;
+    requestAnimationFrame(updateTableShadows);
+  }
+  tableWraps.forEach((wrap) => wrap.addEventListener("scroll", queueTableShadows, { passive: true }));
+  window.addEventListener("resize", queueTableShadows);
+  window.addEventListener("load", queueTableShadows);
+  queueTableShadows();
 
   /* ---------- 主题 ---------- */
   const THEME_KEY = "cheats.mbt.theme";
@@ -353,6 +380,7 @@
       $$(".toc-h2").forEach((a) => (a.style.display = ""));
       setFilterStatus("", 0);
       queueToc();
+      queueTableShadows();
       return;
     }
 
@@ -413,6 +441,7 @@
 
     setFilterStatus(query, filterHits.length);
     queueToc();
+    queueTableShadows();
   }
 
   if (filterInput) {
@@ -447,26 +476,80 @@
     if (filterOpen) syncSearchOffset();
   });
 
+  /* ---------- 复制与提示 ---------- */
+  const toastEl = $("#toast");
+  let toastTimer = 0;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1400);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        // 权限或非安全上下文失败时走 execCommand 降级
+      }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /* ---------- 复制代码 ---------- */
   $$(".code-block").forEach((block) => {
     const btn = $(".copy", block);
     const code = $("pre code", block);
     if (!btn || !code) return;
     btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(code.innerText);
-        btn.textContent = T("copied", "Copied");
-        btn.classList.add("done");
-        setTimeout(() => {
-          btn.textContent = T("copy", "Copy");
-          btn.classList.remove("done");
-        }, 1400);
-      } catch {
-        btn.textContent = T("copyFail", "Copy failed");
-        setTimeout(() => (btn.textContent = T("copy", "Copy")), 1400);
-      }
+      const ok = await copyText(code.innerText);
+      btn.textContent = T(ok ? "copied" : "copyFail", ok ? "Copied" : "Copy failed");
+      btn.classList.toggle("done", ok);
+      setTimeout(() => {
+        btn.textContent = T("copy", "Copy");
+        btn.classList.remove("done");
+      }, 1400);
     });
   });
+
+  /* ---------- 行内代码点击复制 ---------- */
+  if (article) {
+    const inlineHint = T("inlineHint", "Click to copy");
+    $$("table.cheat td code", article).forEach((code) => {
+      code.classList.add("copyable");
+      code.title = inlineHint;
+    });
+    article.addEventListener("click", async (e) => {
+      const code = e.target.closest ? e.target.closest("td code.copyable") : null;
+      if (!code || e.target.closest("a")) return;
+      // 用户正在划选文本时不触发复制，避免干扰选择。
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel) return;
+      const ok = await copyText(code.textContent);
+      showToast(T(ok ? "copied" : "copyFail", ok ? "Copied" : "Copy failed"));
+      if (ok) {
+        code.classList.add("copied");
+        setTimeout(() => code.classList.remove("copied"), 900);
+      }
+    });
+  }
 
   /* ---------- 阅读进度 ---------- */
   const progress = $("#progress");
@@ -581,6 +664,7 @@
     $$('[data-font="dec"]').forEach((el) => (el.disabled = fontIndex === 0));
     $$('[data-font="inc"]').forEach((el) => (el.disabled = fontIndex === FONT_STEPS.length - 1));
     queueToc();
+    queueTableShadows();
   }
 
   /* 顶栏与“更多设置”面板里的字号按钮共用一套 data-font 事件。 */
