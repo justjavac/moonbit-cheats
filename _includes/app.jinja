@@ -811,4 +811,11 @@
 
   const printBtn = $("#print-btn");
   if (printBtn) printBtn.addEventListener("click", () => window.print());
+
+  // 打印前恢复完整页面：清空过滤、收起浮层，保证纸质稿内容完整。
+  window.addEventListener("beforeprint", () => {
+    if (filterOpen) openFilter(false);
+    if (tocOpen) openToc(false, false);
+    if (moreOpen) openMore(false);
+  });
 })();
