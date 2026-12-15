@@ -18,7 +18,7 @@
 </style>
 <script>(function(){try{var t=localStorage.getItem('cheats.mbt.theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);var f=localStorage.getItem('cheats.mbt.font');if(f){document.documentElement.style.setProperty('--zoom',f);}}catch(e){}})();</script>
 </head>
-<body data-copy="{{ data.ui[language].copy }}" data-copy-aria="{{ data.ui[language].copy_aria }}" data-copied="{{ data.ui[language].copied }}" data-copy-fail="{{ data.ui[language].copy_fail }}">
+<body data-copy="{{ data.ui[language].copy }}" data-copy-aria="{{ data.ui[language].copy_aria }}" data-copied="{{ data.ui[language].copied }}" data-copy-fail="{{ data.ui[language].copy_fail }}" data-matches="{{ data.ui[language].search_status }}" data-no-match="{{ data.ui[language].search_none }}">
 <div class="progress" id="progress"></div>
 
 <header class="topbar">
@@ -27,7 +27,7 @@
     <span class="brand-name">{{ data.ui[language].title }}</span>
   </a>
   <nav class="topnav" aria-label="{{ data.ui[language].tools_aria }}">
-    <button class="icon-btn" id="filter-toggle" type="button" title="{{ data.ui[language].search_title }}" aria-label="{{ data.ui[language].search_aria }}">
+    <button class="icon-btn" id="filter-toggle" type="button" title="{{ data.ui[language].search_title }}" aria-label="{{ data.ui[language].search_aria }}" aria-controls="searchbar" aria-expanded="false">
       <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-1.06 1.06ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>
     </button>
     <div class="fontctl" role="group" aria-label="{{ data.ui[language].font_reset }}">
@@ -59,11 +59,13 @@
   </nav>
 </header>
 
-<div class="searchbar" id="searchbar" hidden>
+<div class="searchbar" id="searchbar" role="search" hidden>
   <div class="search-inner">
     <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-1.06 1.06ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>
-    <input id="filter" type="search" placeholder="{{ data.ui[language].search_ph }}" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="{{ data.ui[language].search_ph }}" aria-label="{{ data.ui[language].search_aria }}" aria-controls="content" autocomplete="off" spellcheck="false">
+    <span class="search-count" id="filter-count" hidden></span>
     <kbd class="search-hint">Esc</kbd>
+    <span class="sr-only" id="filter-status" role="status" aria-live="polite"></span>
   </div>
 </div>
 
@@ -80,6 +82,12 @@
 {% if language == "ja" %}      <p class="page-kicker">MoonBit Language Cheat Sheet</p>
 {% endif %}      <h1 class="page-title">{{ data.ui[language].title }}</h1>
       <p class="page-desc">{{ data.ui[language].desc }} · <code>{{ data.ui[language].compiler }}</code> · {{ data.ui[language].built_prefix }}<a href="https://fus.justjavac.com/" target="_blank" rel="noopener">Fus</a>{{ data.ui[language].built_suffix }}</p>
+    </div>
+
+    <div class="empty" id="filter-empty" hidden>
+      <p class="empty-title">{{ data.ui[language].search_none }}</p>
+      <p class="empty-hint">{{ data.ui[language].search_none_hint }}</p>
+      <button class="btn" id="filter-clear" type="button">{{ data.ui[language].search_clear }}</button>
     </div>
 
     <article class="book" id="content">

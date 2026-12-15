@@ -192,22 +192,57 @@
   /* ---------- 过滤 ---------- */
   const searchbar = $("#searchbar");
   const filterInput = $("#filter");
+  const filterCount = $("#filter-count");
+  const filterStatus = $("#filter-status");
+  const filterEmpty = $("#filter-empty");
+  const filterClear = $("#filter-clear");
   let filterOpen = false;
+
+  /* 搜索栏是固定浮层：展开时用 --search-h 把正文与侧栏一起向下推，避免遮挡。 */
+  function syncSearchOffset() {
+    const h = filterOpen && searchbar ? searchbar.offsetHeight : 0;
+    document.documentElement.style.setProperty("--search-h", h + "px");
+  }
 
   function openFilter(open) {
     filterOpen = open;
     if (!searchbar) return;
     searchbar.hidden = !open;
     const btn = $("#filter-toggle");
-    if (btn) btn.setAttribute("aria-pressed", open ? "true" : "false");
+    if (btn) {
+      btn.setAttribute("aria-pressed", open ? "true" : "false");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
     if (open) {
       filterInput.value = "";
+      syncSearchOffset();
       filterInput.focus();
       filterInput.select();
     } else {
       filterInput.value = "";
       applyFilter("");
+      syncSearchOffset();
     }
+  }
+
+  function setFilterStatus(query, hits) {
+    if (!query) {
+      if (filterCount) {
+        filterCount.hidden = true;
+        filterCount.textContent = "";
+      }
+      if (filterStatus) filterStatus.textContent = "";
+      if (filterEmpty) filterEmpty.hidden = true;
+      return;
+    }
+    const tpl = T("matches", "{n} matches");
+    const text = hits > 0 ? tpl.replace("{n}", String(hits)) : T("noMatch", "No matches");
+    if (filterCount) {
+      filterCount.hidden = false;
+      filterCount.textContent = text;
+    }
+    if (filterStatus) filterStatus.textContent = text;
+    if (filterEmpty) filterEmpty.hidden = hits > 0;
   }
 
   function applyFilter(q) {
@@ -217,13 +252,16 @@
       rows.forEach((tr) => tr.classList.remove("hit", "miss"));
       $$(".sec").forEach((s) => s.classList.remove("sec-hidden"));
       $$(".toc-sec").forEach((box) => (box.style.display = ""));
+      setFilterStatus("", 0);
       queueToc();
       return;
     }
+    let hits = 0;
     const hitsBySection = new Map();
     rows.forEach((tr) => {
       const text = tr.textContent.toLowerCase();
       const hit = text.includes(query);
+      if (hit) hits++;
       tr.classList.toggle("hit", hit);
       tr.classList.toggle("miss", !hit);
       const sec = tr.closest(".sec");
@@ -240,6 +278,7 @@
       );
       box.style.display = target && target.classList.contains("sec-hidden") ? "none" : "";
     });
+    setFilterStatus(query, hits);
     queueToc();
   }
 
@@ -249,8 +288,19 @@
       if (e.key === "Escape") openFilter(false);
     });
   }
+  if (filterClear) {
+    filterClear.addEventListener("click", () => {
+      if (!filterInput) return;
+      filterInput.value = "";
+      applyFilter("");
+      filterInput.focus();
+    });
+  }
   const filterBtn = $("#filter-toggle");
   if (filterBtn) filterBtn.addEventListener("click", () => openFilter(!filterOpen));
+  window.addEventListener("resize", () => {
+    if (filterOpen) syncSearchOffset();
+  });
 
   /* ---------- 复制代码 ---------- */
   $$(".code-block").forEach((block) => {
@@ -422,6 +472,8 @@
 
   /* ---------- 快捷键 ---------- */
   document.addEventListener("keydown", (e) => {
+    // 带修饰键的组合（Ctrl+D 书签、Ctrl+P 打印、Ctrl+/ 等）交给浏览器处理。
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target.tagName || "").toLowerCase();
     const typing = tag === "input" || tag === "textarea" || e.target.isContentEditable;
     if (typing) return;
