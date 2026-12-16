@@ -17,7 +17,8 @@ A single `moon` command covers creating, building, running, testing, formatting,
 | `moon test -p path/to/package` | Test only the specified package; the flag can be repeated. |
 | `moon test path/to/file.mbt` | Run only the tests in the specified file. |
 | `moon test -i 3` | Run only the 3rd test; used with a single file, and also supports a left-inclusive, right-exclusive range such as `0-2`. |
-| `moon fmt` | Format code and migrate old syntax. |
+| `moon fmt` | Format code. |
+| `moon fix` | Apply fixes attached to diagnostics (experimental); migrates some deprecated syntax and APIs. |
 | `moon info` | Generate `.mbti` interface files and review API changes. |
 | `moon doc --serve` | Start a local docs server (default 127.0.0.1:3000). |
 | `moon add moonbitlang/x` | Add a dependency and write it to `moon.mod`. |

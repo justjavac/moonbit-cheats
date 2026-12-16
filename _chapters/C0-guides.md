@@ -67,6 +67,7 @@ fn classify(x : Int) -> String {
 | `derive(Show, Eq)` | `#derive(Debug, Eq)`（放在声明前） |
 | `fn f[T](x : T)` | `fn[T] f(x : T)` |
 | `Map::new()` | `Map([])` |
+| `Iter` 字面量 `[("a", 1)]` | `[\|("a", 1)\|]` |
 | `Set::new()` | `@hashset.HashSet([])` |
 | `StringBuilder::new()` | `StringBuilder()` |
 | `s.starts_with(x)` | `s.has_prefix(x)` |
@@ -77,4 +78,4 @@ fn classify(x : Int) -> String {
 | `loop { ... }` | `for state = init { ... }` 或 `while true { ... }` |
 | 视图上的 `.to_string()` | `.to_owned()` |
 
-> **建议** — 升级工具链后先跑 `moon fmt`（会迁移部分旧语法），再跑 `moon check`，按弃用警告逐条替换；`moon explain --diagnostic <编号或名称>` 可以查看每条诊断的官方说明。
+> **建议** — 升级工具链后先跑 `moon fmt` 统一格式，再跑 `moon fix`（实验性）自动应用可迁移的弃用修复，然后 `moon check`，按剩余弃用警告逐条替换；`moon explain --diagnostic <编号或名称>` 可以查看每条诊断的官方说明。

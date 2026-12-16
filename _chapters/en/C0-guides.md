@@ -67,6 +67,7 @@ fn classify(x : Int) -> String {
 | `derive(Show, Eq)` | `#derive(Debug, Eq)` (before the declaration) |
 | `fn f[T](x : T)` | `fn[T] f(x : T)` |
 | `Map::new()` | `Map([])` |
+| `Iter` literal `[("a", 1)]` | `[\|("a", 1)\|]` |
 | `Set::new()` | `@hashset.HashSet([])` |
 | `StringBuilder::new()` | `StringBuilder()` |
 | `s.starts_with(x)` | `s.has_prefix(x)` |
@@ -77,4 +78,4 @@ fn classify(x : Int) -> String {
 | `loop { ... }` | `for state = init { ... }` or `while true { ... }` |
 | `.to_string()` on a view | `.to_owned()` |
 
-> **Recommendation** — After upgrading the toolchain, run `moon fmt` first (it migrates some old syntax), then `moon check`, and replace items one by one following the deprecation warnings; `moon explain --diagnostic <id or name>` shows the official explanation for each diagnostic.
+> **Recommendation** — After upgrading the toolchain, run `moon fmt` to normalize formatting, then `moon fix` (experimental) to apply migratable deprecation fixes automatically, then `moon check`, and replace remaining items one by one following the deprecation warnings; `moon explain --diagnostic <id or name>` shows the official explanation for each diagnostic.
