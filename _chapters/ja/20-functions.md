@@ -109,7 +109,7 @@ test "closures" {
 | `test { ... }` | 無名テストブロック。名前は自動生成される。 |
 | `async test "name" { ... }` | 非同期テスト。 |
 | `fn main { ... }` | 実行可能パッケージのエントリポイント。`pkgtype(kind: "executable")` と組み合わせる。 |
-| `bench "name" { ... }` | ベンチマークブロック。`moon bench` で実行する。 |
+| `test "bench ..." (b : @bench.T) { b.bench(...) }` | ベンチマーク：`moonbitlang/core/bench` をインポートし、`moon bench` で実行する（`moon test` では実行されない）。 |
 | `extern "js" fn f() -> Int = "() => 1"` | JS バックエンドの FFI。関数本体は JavaScript のソースコード。 |
 | `extern "C" fn f(x : Int) -> Int = "c_symbol"` | Native バックエンドの FFI。 |
 

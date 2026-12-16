@@ -9,8 +9,8 @@
 | 原始碼 | `.mbt` 原始碼檔案，依目錄組成**套件**，依 `moon.mod` 組成**模組**。 |
 | 型別檢查 | `moon check` 只檢查不產碼；同時產生 `.mbti` 介面檔案。 |
 | 單態化 | 泛型在編譯期依實際型別展開，執行階段沒有型別抹除開銷。 |
-| 後端產碼 | 依目標產生 wasm / wasm-gc / js / native 產物。 |
-| 執行 | wasm 用 `moonrun`，js 用 Node/瀏覽器，native 直接執行。 |
+| 後端產碼 | 依目標產生 wasm / wasm-gc / js / native / llvm 產物。 |
+| 執行 | wasm 用 `moonrun`，js 用 Node/瀏覽器，native / llvm 直接執行。 |
 
 | 概念 | 對應物 |
 |---|---|

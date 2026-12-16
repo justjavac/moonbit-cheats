@@ -71,7 +71,7 @@ test "fixed array" {
 |---|---|
 | `{ "a": 1, "b": 2 }` | Map literal, type `Map[String, Int]`. |
 | `Map([])` | Empty Map; `Map::new()` is deprecated. |
-| `Map::from_iter([("a", 1)])` | Construct from a key-value iterator. |
+| `Map::from_iter([\|("a", 1)\|])` | Construct from a key-value iterator (use `[\| .. \|]` for `Iter` literals). |
 | `m["a"] = 1` | Insert or overwrite. |
 | `m["a"]` | Read; panics when the key is absent. |
 | `m.get("a")` | Safe read, returns `V?`. |
