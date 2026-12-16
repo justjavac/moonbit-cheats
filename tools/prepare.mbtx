@@ -50,7 +50,21 @@ fn esc(s : String) -> String {
 }
 
 ///|
-fn render_macro(raw : String) -> String {
+/// 按语言选择文案，参数依次为简体中文、繁體中文、English、日本語。
+fn l10n(code : String, cn : String, tw : String, en : String, ja : String) -> String {
+  if code == "en" {
+    en
+  } else if code == "zh-tw" {
+    tw
+  } else if code == "ja" {
+    ja
+  } else {
+    cn
+  }
+}
+
+///|
+fn render_macro(raw : String, code : String) -> String {
   let body = raw.trim().to_owned()
   let parts = body.split_once(" ")
   let name = match parts {
@@ -62,37 +76,121 @@ fn render_macro(raw : String) -> String {
     None => ""
   }
   if name == "L" {
-    icon("l", "语言参考", "https://docs.moonbitlang.com/en/latest/", arg, "L")
+    icon(
+      "l",
+      l10n(code, "语言参考", "語言參考", "Language reference", "言語リファレンス"),
+      "https://docs.moonbitlang.com/en/latest/",
+      arg,
+      "L",
+    )
   } else if name == "T" {
-    icon("t", "在线演练场", "https://tour.moonbitlang.com", "", "T")
+    icon(
+      "t",
+      l10n(code, "在线演练场", "線上練習場", "Online playground", "オンラインプレイグラウンド"),
+      "https://tour.moonbitlang.com",
+      "",
+      "T",
+    )
   } else if name == "A" {
-    icon("a", "标准库 API", "https://mooncakes.io/docs/moonbitlang/core/", arg, "A")
+    icon(
+      "a",
+      l10n(code, "标准库 API", "標準庫 API", "Standard library API", "標準ライブラリ API"),
+      "https://mooncakes.io/docs/moonbitlang/core/",
+      arg,
+      "A",
+    )
   } else if name == "P" {
-    icon("p", "mooncakes 包", "https://mooncakes.io/docs/", arg, "P")
+    icon(
+      "p",
+      l10n(code, "mooncakes 包", "mooncakes 套件", "mooncakes package", "mooncakes パッケージ"),
+      "https://mooncakes.io/docs/",
+      arg,
+      "P",
+    )
   } else if name == "G" {
-    icon("g", "教程", "https://docs.moonbitlang.com/en/latest/tutorial/", arg, "G")
+    icon(
+      "g",
+      l10n(code, "教程", "教學", "Tutorial", "チュートリアル"),
+      "https://docs.moonbitlang.com/en/latest/tutorial/",
+      arg,
+      "G",
+    )
   } else if name == "D" {
-    icon("d", "工具链文档", "https://docs.moonbitlang.com/en/latest/toolchain/", arg, "D")
+    icon(
+      "d",
+      l10n(
+        code,
+        "工具链文档",
+        "工具鏈文件",
+        "Toolchain docs",
+        "ツールチェーンドキュメント",
+      ),
+      "https://docs.moonbitlang.com/en/latest/toolchain/",
+      arg,
+      "D",
+    )
   } else if name == "M" {
-    icon("m", "MoonBit 官网", "https://www.moonbitlang.com", arg, "M")
+    icon(
+      "m",
+      l10n(code, "MoonBit 官网", "MoonBit 官網", "MoonBit website", "MoonBit 公式サイト"),
+      "https://www.moonbitlang.com",
+      arg,
+      "M",
+    )
   } else if name == "bad" {
-    badge("bad", "错", "错误示例或陷阱")
+    badge(
+      "bad",
+      l10n(code, "错", "錯", "错", "誤"),
+      l10n(
+        code,
+        "错误示例或陷阱",
+        "錯誤示例或陷阱",
+        "Bad example or common pitfall",
+        "誤った例・よくある落とし穴",
+      ),
+    )
   } else if name == "dep" {
-    badge("dep", "弃", "已弃用，新代码不要使用")
+    badge(
+      "dep",
+      l10n(code, "弃", "棄", "弃", "棄"),
+      l10n(
+        code,
+        "已弃用，新代码不要使用",
+        "已棄用，新程式碼不要使用",
+        "Deprecated; do not use in new code",
+        "非推奨。新しいコードでは使わない",
+      ),
+    )
   } else if name == "exp" {
-    badge("exp", "验", "实验性特性")
+    badge(
+      "exp",
+      l10n(code, "验", "驗", "验", "験"),
+      l10n(code, "实验性特性", "實驗性特性", "Experimental feature", "実験的な機能"),
+    )
   } else if name == "hot" {
-    badge("hot", "荐", "推荐用法")
+    badge(
+      "hot",
+      l10n(code, "荐", "薦", "荐", "薦"),
+      l10n(code, "推荐用法", "推薦用法", "Recommended usage", "推奨される使い方"),
+    )
   } else if name == "new" {
-    badge("new", "新", "较新加入的特性")
+    badge(
+      "new",
+      "新",
+      l10n(code, "较新加入的特性", "較新加入的特性", "Recently added feature", "比較的新しい機能"),
+    )
   } else if name == "todo" {
-    badge("todo", "缺", "文档待补充")
+    badge(
+      "todo",
+      l10n(code, "缺", "缺", "缺", "欠"),
+      l10n(code, "文档待补充", "文件待補充", "Documentation pending", "ドキュメント未整備"),
+    )
   } else if name == "note" {
     "<sup>\{esc(arg)}</sup>"
   } else if name == "k" {
     "<kbd>\{esc(arg)}</kbd>"
   } else {
-    "<span class=\"macro-unknown\" title=\"未知宏\">\{esc(body)}</span>"
+    "<span class=\"macro-unknown\" title=\"\{esc(l10n(code, "未知宏", "未知巨集", "Unknown macro", "不明なマクロ"))}\">\{esc(body)}</span>"
   }
 }
 
@@ -108,7 +206,7 @@ fn badge(cls : String, label : String, title : String) -> String {
 
 ///|
 /// 渲染标题与表格单元格中的行内标记，输出可直接嵌入的 HTML。
-fn render_inline(src : String) -> String {
+fn render_inline(src : String, code : String) -> String {
   let sb = StringBuilder()
   let n = src.length()
   let mut i = 0
@@ -118,7 +216,7 @@ fn render_inline(src : String) -> String {
     if c == "{" && i + 1 < n && ch(src, i + 1) == "{" {
       let end = find_from(src, "}}", i + 2)
       if end >= 0 {
-        sb.write_string(render_macro(src[i + 2:end].to_owned()))
+        sb.write_string(render_macro(src[i + 2:end].to_owned(), code))
         i = end + 2
         continue
       }
@@ -143,7 +241,7 @@ fn render_inline(src : String) -> String {
           sb.write_string("<a href=\"")
           sb.write_string(esc(src[close + 2:end].to_owned()))
           sb.write_string("\" target=\"_blank\" rel=\"noopener\">")
-          sb.write_string(render_inline(src[i + 1:close].to_owned()))
+          sb.write_string(render_inline(src[i + 1:close].to_owned(), code))
           sb.write_string("</a>")
           i = end + 1
           continue
@@ -155,7 +253,7 @@ fn render_inline(src : String) -> String {
       let end = find_from(src, "**", i + 2)
       if end >= 0 {
         sb.write_string("<strong>")
-        sb.write_string(render_inline(src[i + 2:end].to_owned()))
+        sb.write_string(render_inline(src[i + 2:end].to_owned(), code))
         sb.write_string("</strong>")
         i = end + 2
         continue
@@ -166,7 +264,7 @@ fn render_inline(src : String) -> String {
       let end = find_from(src, "~~", i + 2)
       if end >= 0 {
         sb.write_string("<del>")
-        sb.write_string(render_inline(src[i + 2:end].to_owned()))
+        sb.write_string(render_inline(src[i + 2:end].to_owned(), code))
         sb.write_string("</del>")
         i = end + 2
         continue
@@ -177,7 +275,7 @@ fn render_inline(src : String) -> String {
       let end = find_from(src, "*", i + 1)
       if end >= 0 {
         sb.write_string("<em>")
-        sb.write_string(render_inline(src[i + 1:end].to_owned()))
+        sb.write_string(render_inline(src[i + 1:end].to_owned(), code))
         sb.write_string("</em>")
         i = end + 1
         continue
@@ -617,7 +715,7 @@ async fn build_locale(root : String, loc : Locale) -> Counts {
 
       let level = heading_level(raw)
       if level == 0 {
-        body.push(render_inline(raw))
+        body.push(render_inline(raw, loc.code))
         continue
       }
 
@@ -630,7 +728,7 @@ async fn build_locale(root : String, loc : Locale) -> Counts {
           title = title[0:start].trim_end().to_owned()
         }
       }
-      let rendered = render_inline(title)
+      let rendered = render_inline(title, loc.code)
       let label = strip_tags(rendered)
       let ident = unique_id(used_ids, if anchor == "" { label } else { anchor })
       let link =

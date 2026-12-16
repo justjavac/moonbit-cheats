@@ -109,7 +109,7 @@ test "closures" {
 | `test { ... }` | 匿名測試區塊，名稱自動產生。 |
 | `async test "name" { ... }` | 非同步測試。 |
 | `fn main { ... }` | 可執行套件進入點，配合 `pkgtype(kind: "executable")`。 |
-| `bench "name" { ... }` | 基準測試區塊，用 `moon bench` 執行。 |
+| `test "bench ..." (b : @bench.T) { b.bench(...) }` | 基準測試：匯入 `moonbitlang/core/bench`，用 `moon bench` 執行（`moon test` 不執行）。 |
 | `extern "js" fn f() -> Int = "() => 1"` | JS 後端 FFI，函式主體是 JavaScript 原始碼。 |
 | `extern "C" fn f(x : Int) -> Int = "c_symbol"` | Native 後端 FFI。 |
 

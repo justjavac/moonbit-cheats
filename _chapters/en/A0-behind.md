@@ -9,8 +9,8 @@ Understanding these three things explains most of MoonBit's behavior: **multi-ba
 | Source | `.mbt` source files; directories form **packages**, and `moon.mod` forms a **module**. |
 | Type checking | `moon check` only checks without emitting code; it also generates `.mbti` interface files. |
 | Monomorphization | Generics are expanded by concrete type at compile time, with no runtime type-erasure overhead. |
-| Backend codegen | Generate wasm / wasm-gc / js / native artifacts per target. |
-| Execution | wasm runs with `moonrun`, js with Node/browsers, native directly. |
+| Backend codegen | Generate wasm / wasm-gc / js / native / llvm artifacts per target. |
+| Execution | wasm runs with `moonrun`, js with Node/browsers, native / llvm directly. |
 
 | Concept | Counterpart |
 |---|---|

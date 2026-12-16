@@ -1,5 +1,5 @@
 // 速查表「数据结构 / 函数 / 控制流 / 模式匹配」章节的可运行示例。
-// 这些片段与 content/*.md 中的代码块保持同步，由 moon check / moon test 验证。
+// 这些片段与 _chapters/ 中的代码块保持同步，由 moon check / moon test 验证。
 
 ///|
 #derive(Debug, Eq, Compare)

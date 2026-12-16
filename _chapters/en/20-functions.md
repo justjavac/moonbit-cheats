@@ -109,7 +109,7 @@ test "closures" {
 | `test { ... }` | Anonymous test block; the name is generated automatically. |
 | `async test "name" { ... }` | Async test. |
 | `fn main { ... }` | Executable package entry point, paired with `pkgtype(kind: "executable")`. |
-| `bench "name" { ... }` | Benchmark block, run with `moon bench`. |
+| `test "bench ..." (b : @bench.T) { b.bench(...) }` | Benchmark: import `moonbitlang/core/bench` and run with `moon bench` (`moon test` skips it). |
 | `extern "js" fn f() -> Int = "() => 1"` | JS-backend FFI; the body is JavaScript source. |
 | `extern "C" fn f(x : Int) -> Int = "c_symbol"` | Native-backend FFI. |
 

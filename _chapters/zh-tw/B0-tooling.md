@@ -17,7 +17,8 @@
 | `moon test -p path/to/package` | 只測指定套件，可重複指定。 |
 | `moon test path/to/file.mbt` | 只執行指定檔案中的測試。 |
 | `moon test -i 3` | 只執行第 3 個測試；單檔案時使用，也支援 `0-2` 這類左閉右開區間。 |
-| `moon fmt` | 格式化程式碼，並遷移舊語法。 |
+| `moon fmt` | 格式化程式碼。 |
+| `moon fix` | 套用診斷附帶的修復（實驗性），可自動遷移部分棄用語法與 API。 |
 | `moon info` | 產生 `.mbti` 介面檔案，審查 API 變動。 |
 | `moon doc --serve` | 本機啟動文件伺服器（預設 127.0.0.1:3000）。 |
 | `moon add moonbitlang/x` | 新增相依並寫入 `moon.mod`。 |

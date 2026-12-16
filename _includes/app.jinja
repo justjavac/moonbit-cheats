@@ -129,7 +129,7 @@
       table.classList.add("cheat");
       const firstRow = table.querySelector("tr");
       const headerRow = firstRow && firstRow.querySelector("th") ? firstRow : null;
-      if (headerRow && /符号/.test(headerRow.textContent)) table.classList.add("narrow-key");
+      if (headerRow && /符号|符號|Symbol|記号/.test(headerRow.textContent)) table.classList.add("narrow-key");
       if (headerRow) {
         const thead = document.createElement("thead");
         thead.appendChild(headerRow);

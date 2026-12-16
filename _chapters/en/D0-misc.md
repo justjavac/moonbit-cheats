@@ -29,10 +29,10 @@
 
 | Action | Description |
 |---|---|
-| Click the **PDF** button in the top-right corner | Opens the browser print dialog. |
+| Click the printer button in the top-right corner | Opens the browser print dialog (tooltip: "Print / export PDF"); on narrow screens it lives in the "More settings" panel. |
 | Keyboard shortcut <kbd>P</kbd> | Same as above. |
 | Choose "Save as PDF" as the destination | Produces a single-column A4 print version with interactive controls removed. |
-| Print styles | Automatically hide navigation and buttons, shrink the font size, and avoid breaking table rows across pages. |
+| Print styles | Hide navigation, the search bar, and buttons automatically; keep a compact three-column contents block at the top; shrink the font size; avoid breaking table rows across pages. |
 
 > **Tip** — The print version uses a single-column A4 layout, suitable for archiving and offline reading; for a two-column booklet, adjust the scale and margins in the print dialog.
 

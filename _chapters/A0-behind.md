@@ -9,8 +9,8 @@
 | 源码 | `.mbt` 源文件，按目录组成**包**，按 `moon.mod` 组成**模块**。 |
 | 类型检查 | `moon check` 只检查不产码；同时生成 `.mbti` 接口文件。 |
 | 单态化 | 泛型在编译期按实际类型展开，运行时没有类型擦除开销。 |
-| 后端产码 | 按目标生成 wasm / wasm-gc / js / native 产物。 |
-| 运行 | wasm 用 `moonrun`，js 用 Node/浏览器，native 直接执行。 |
+| 后端产码 | 按目标生成 wasm / wasm-gc / js / native / llvm 产物。 |
+| 运行 | wasm 用 `moonrun`，js 用 Node/浏览器，native / llvm 直接执行。 |
 
 | 概念 | 对应物 |
 |---|---|
